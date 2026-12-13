@@ -356,7 +356,7 @@ function setView(kind: AppView) {
   // Calendar/line only means anything for a single month — year view
   // always uses the strip layout regardless of the stored preference.
   chrome.calendarModeButton.hidden = kind !== "month";
-  chrome.printButton.hidden = kind !== "month" && kind !== "year";
+  chrome.printButton.hidden = kind === "today";
 
   if (kind === "today") {
     gridNav.hidden = false;

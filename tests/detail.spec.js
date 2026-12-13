@@ -59,3 +59,9 @@ test("on iOS a denied location points at iOS Settings", async ({ browser }) => {
   await expect(page.locator(".moon-label")).toContainText("iOS Settings → Privacy → Location Services");
   await context.close();
 });
+
+test("the print button is offered for a single date too", async ({ page }) => {
+  await page.goto("/?view=detail&date=2026-09-20");
+  await page.click("#print-button");
+  await expect(page.locator("#print-dialog")).toBeVisible();
+});
