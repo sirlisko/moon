@@ -932,3 +932,116 @@ body.no-webgl #page-intro h1 {
   }
 }
 
+
+/* Phase dates: a card under the icon cluster, full width on phones. `top`
+   and `max-height` are set by dates-panel.ts so it clears the nav and icons
+   wherever they have wrapped to. */
+#dates-panel {
+  position: fixed;
+  right: max(20px, calc(env(safe-area-inset-right) + 8px));
+  z-index: 15;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 40px));
+  overflow-y: auto;
+  padding: 20px 22px;
+  background: rgba(20, 20, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  line-height: 1.5;
+}
+#dates-panel[hidden] {
+  display: none;
+}
+#dates-panel:focus {
+  outline: none;
+}
+#dates-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+}
+#dates-close svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+#dates-close:hover {
+  color: #fff;
+}
+#dates-content h2 {
+  margin: 0 28px 8px 0;
+  font-size: 17px;
+  line-height: 1.3;
+  color: #fff;
+}
+#dates-content h3 {
+  margin: 18px 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+#dates-content a {
+  color: #ffb020;
+  text-decoration: none;
+}
+#dates-content a:hover {
+  text-decoration: underline;
+}
+.dates-intro,
+.dates-note {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.dates-note {
+  margin: 14px 0 0;
+}
+.phase-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.phase-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.phase-list .phase-name {
+  color: rgba(255, 255, 255, 0.6);
+}
+.phase-list .phase-0 .phase-name,
+.phase-list .phase-2 .phase-name {
+  color: #fff;
+  font-weight: 600;
+}
+.phase-list time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dates-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  #dates-panel {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+}

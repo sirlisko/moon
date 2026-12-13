@@ -16,6 +16,7 @@ export interface ChromeButtonsOptions {
 export interface ChromeButtons {
   ringsButton: HTMLButtonElement;
   calendarModeButton: HTMLButtonElement;
+  datesButton: HTMLButtonElement;
   printButton: HTMLButtonElement;
   layoutChromeButtons: () => void;
   getTopInset: () => number;
@@ -135,6 +136,14 @@ export function createChromeButtons({
     onToggleCalendarMode?.(calendarMode);
     announce?.(calendarMode ? "Calendar view." : "Line view.");
   });
+
+  // Labelled, and wired to its panel, by dates-panel.ts: its text is in the
+  // page's language, unlike the rest of this cluster.
+  const datesButton = document.createElement("button");
+  datesButton.id = "dates-button";
+  datesButton.className = "icon-button";
+  datesButton.innerHTML = icon("calendar");
+  chromeButtons.appendChild(datesButton);
 
   // A fake door: there are no prints yet. Clicks are counted to decide
   // whether building the poster export and checkout is worth it.
@@ -258,6 +267,7 @@ export function createChromeButtons({
   return {
     ringsButton,
     calendarModeButton,
+    datesButton,
     printButton,
     layoutChromeButtons,
     getTopInset,

@@ -118,6 +118,14 @@
     </div>
   </div>
 
+  <!-- Filled at build time on each prerendered year and month page, so the
+       phase dates are in the HTML a crawler reads; the app re-renders it
+       when the panel opens onto another grid. -->
+  <aside id="dates-panel" aria-labelledby="dates-title" tabindex="-1" hidden>
+    <button id="dates-close" aria-label="Close"></button>
+    <div id="dates-content"></div>
+  </aside>
+
   <!-- A fake door: prints don't exist yet. Signups measure whether they're
        worth building. The form is static markup so Netlify's build-time form
        detection can find it. -->

@@ -12,9 +12,10 @@ import { createChromeButtons } from "./chrome-buttons.js";
 import { createPrintSignup } from "./print-signup.js";
 import { createDatePicker } from "./date-picker.js";
 import { track, trackPageview } from "./analytics.js";
+import { createDatesPanel } from "./dates-panel.js";
 import { monthName } from "./locales/index.js";
 import { capitalize } from "./locales/text.js";
-import { parsePath } from "./routes.js";
+import { parsePath, type GridRoute } from "./routes.js";
 import type { AppState, AppView, GridPan, MoonOrigin, ViewInstance } from "./types.js";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#bg")!;
@@ -333,6 +334,24 @@ const chrome = createChromeButtons({
   },
 });
 
+const datesPanel = createDatesPanel({
+  locale,
+  button: chrome.datesButton,
+  getTopInset: chrome.getTopInset,
+  onOpen: () => track("dates", { view: state.view }),
+  onNavigate: (route) => {
+    state.year = route.year;
+    if (route.month0 !== null) state.month = route.month0;
+    setView(route.month0 === null ? "year" : "month");
+  },
+});
+
+function currentGrid(): GridRoute | null {
+  if (state.view === "month") return { year: state.year, month0: state.month };
+  if (state.view === "year") return { year: state.year, month0: null };
+  return null;
+}
+
 document.body.appendChild(viewContainer);
 
 function setView(kind: AppView) {
@@ -358,6 +377,7 @@ function setView(kind: AppView) {
   // always uses the strip layout regardless of the stored preference.
   chrome.calendarModeButton.hidden = kind !== "month";
   chrome.printButton.hidden = kind === "today";
+  chrome.datesButton.hidden = kind !== "month" && kind !== "year";
 
   if (kind === "today") {
     gridNav.hidden = false;
@@ -446,6 +466,7 @@ function setView(kind: AppView) {
   chrome.layoutChromeButtons();
   activeView!.resize(window.innerWidth, window.innerHeight);
   syncUrl(state, locale);
+  datesPanel.setRoute(currentGrid());
   trackPageview();
 }
 

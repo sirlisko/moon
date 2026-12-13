@@ -7,6 +7,30 @@ test("a localized month path opens that month in its language", async ({ page })
   await expect(page.locator('button[data-view="month"]')).toHaveClass(/active/);
 });
 
+test("the dates panel lists the phases and moves between months in place", async ({ page }) => {
+  await page.goto("/fasi-lunari/2027/gennaio/");
+  await page.click("#dates-button");
+  const panel = page.locator("#dates-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.locator(".phase-2 .phase-name")).toHaveText("Luna piena");
+  await expect(panel.locator(".phase-2 time")).toContainText("22 gennaio");
+
+  await panel.locator('a[rel="next"]').click();
+  await expect(page).toHaveURL(/\/fasi-lunari\/2027\/febbraio\/$/);
+  await expect(page.locator("#grid-label")).toHaveText("Febbraio 2027");
+  await expect(panel.locator("#dates-title")).toHaveText("Fasi lunari di febbraio 2027");
+
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+});
+
+test("the dates panel is only offered on the grid views", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#dates-button")).toBeHidden();
+  await page.click('button[data-view="year"]');
+  await expect(page.locator("#dates-button")).toBeVisible();
+});
+
 test("an old query link moves to the page path, and a year without a page keeps the query", async ({ page }) => {
   await page.goto("/?view=month&year=2027&month=3");
   await expect(page).toHaveURL(/\/moon-phases\/2027\/march\/$/);
