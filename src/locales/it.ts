@@ -1,5 +1,9 @@
-import { capitalize } from "./text.js";
+import { capitalize, joinList } from "./text.js";
 import type { Locale } from "./types.js";
+
+// "il 1° e il 31 maggio", "l'8 maggio"
+const day = (d: number) => (d === 1 ? "il 1°" : d === 8 || d === 11 ? `l'${d}` : `il ${d}`);
+const onDays = (days: number[], month: string) => `${joinList("it", days.map(day))} ${month}`;
 
 export const it: Locale = {
   code: "it",
@@ -12,31 +16,34 @@ export const it: Locale = {
     "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
   ],
   timeZone: "Europe/Rome",
-  timeZoneNote: "Orari in ora italiana.",
+  timeZoneNote: "Orari espressi in ora italiana.",
   quarterNames: ["Luna nuova", "Primo quarto", "Luna piena", "Ultimo quarto"],
+  firstDay: "1°",
+  phaseTime: (date, time) => `${date} alle ${time}`,
+  monthYear: (m, y) => `${m} ${y}`,
   datesLabel: "Date delle fasi lunari",
   closeLabel: "Chiudi",
   availableIn: "Disponibile in italiano",
-  fullOn: (d) => `luna piena il ${d}`,
-  newOn: (d) => `luna nuova il ${d}`,
+  fullOn: (days, m) => `luna piena ${onDays(days, m)}`,
+  newOn: (days, m) => `luna nuova ${onDays(days, m)}`,
   home: {
     title: "Fase lunare oggi — Luna 3D in tempo reale e calendario lunare",
     description:
-      "La fase della luna di stasera su una Luna 3D in tempo reale costruita con immagini NASA, dove guardarla dalla tua posizione e un calendario lunare con la fase di ogni giorno.",
-    heading: "La fase lunare di oggi e un calendario con la luna di ogni giorno",
+      "La fase della Luna di oggi su una Luna 3D in tempo reale realizzata con immagini NASA, dove trovarla in cielo dalla tua posizione e un calendario lunare con la fase di ogni giorno.",
+    heading: "La fase lunare di oggi e il calendario lunare giorno per giorno",
     intro:
-      "Un modello 3D della Luna in tempo reale con la fase e la librazione vere di stasera, ricostruito dalle immagini del Lunar Reconnaissance Orbiter della NASA. Se condividi la tua posizione mostra anche quanto è alta la Luna, in che direzione guardare e gli orari in cui sorge e tramonta.",
+      "Un modello 3D della Luna in tempo reale, con la fase e la librazione reali di questo momento, realizzato con le immagini del Lunar Reconnaissance Orbiter della NASA. Se condividi la tua posizione, mostra anche quanto è alta la Luna, in che direzione guardare e gli orari in cui sorge e tramonta.",
   },
   year: (y) => ({
     title: `Calendario lunare ${y} — Fasi lunari, luna piena e luna nuova`,
-    description: `Tutte le lune piene, le lune nuove e i quarti del ${y} con data e ora, accanto a un calendario 3D con la luna di ogni giorno costruita da immagini NASA.`,
+    description: `Tutte le lune piene, le lune nuove e i quarti del ${y} con data e ora, e un calendario con una Luna 3D per ogni giorno, realizzata con immagini NASA.`,
     heading: `Fasi lunari ${y}`,
-    intro: `Tutte le lune nuove, i primi quarti, le lune piene e gli ultimi quarti del ${y}. Ogni giorno dell'anno è disegnato come una luna 3D illuminata; apri un giorno per vedere la Luna come apparirà dalla tua posizione.`,
+    intro: `Tutte le lune nuove, i primi quarti, le lune piene e gli ultimi quarti del ${y}. Ogni giorno dell'anno è rappresentato da una Luna 3D illuminata: clicca su un giorno per vedere la Luna come appare dalla tua posizione.`,
   }),
   month: (m, y, summary) => ({
     title: `Fasi lunari ${m} ${y} — Luna piena e luna nuova`,
-    description: `${capitalize(m)} ${y}: ${summary ? `${summary}. ` : ""}Tutte le fasi con l'orario e una Luna 3D per ogni giorno, da immagini NASA.`,
+    description: `${capitalize(m)} ${y}: ${summary ? `${summary}. ` : ""}Tutte le fasi con l'orario e una Luna 3D per ogni giorno, realizzata con immagini NASA.`,
     heading: `Fasi lunari di ${m} ${y}`,
-    intro: `Luna nuova, primo quarto, luna piena e ultimo quarto di ${m} ${y}, con ogni giorno del mese disegnato come una Luna 3D.`,
+    intro: `Luna nuova, primo quarto, luna piena e ultimo quarto di ${m} ${y}, con ogni giorno del mese rappresentato da una Luna 3D.`,
   }),
 };

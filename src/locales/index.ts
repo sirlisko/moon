@@ -18,32 +18,24 @@ export function monthName(locale: Locale, month0: number): string {
   );
 }
 
-export function formatDayMonth(locale: Locale, date: Date): string {
-  return new Intl.DateTimeFormat(locale.lang, {
-    day: "numeric",
-    month: "long",
-    timeZone: locale.timeZone,
-  }).format(date);
+function dayOfMonth(locale: Locale, date: Date): number {
+  return Number(new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone: locale.timeZone }).format(date));
 }
 
-function joinList(locale: Locale, items: string[]): string {
-  return new Intl.ListFormat(locale.lang, { type: "conjunction" }).format(items);
-}
-
-// "full moon on 22 January, new moon on 7 January", for the month page's
-// search snippet — the dates are what someone searching for a month wants.
+// "new moon on 7 January, full moon on 22 January", for the month page's
+// search snippet: the dates are what someone searching for a month wants.
 function monthSummary(locale: Locale, year: number, month0: number): string {
   const events = phaseEvents(year, month0, locale.timeZone);
-  const days = (quarter: number) =>
-    events.filter((e) => e.quarter === quarter).map((e) => formatDayMonth(locale, e.time));
-  const full = days(2);
-  const fresh = days(0);
-  return [
-    full.length ? locale.fullOn(joinList(locale, full)) : null,
-    fresh.length ? locale.newOn(joinList(locale, fresh)) : null,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const month = monthName(locale, month0);
+  const clauses = ([0, 2] as const)
+    .map((quarter) => events.filter((e) => e.quarter === quarter))
+    .filter((matching) => matching.length > 0)
+    .sort((a, b) => a[0]!.time.getTime() - b[0]!.time.getTime())
+    .map((matching) => {
+      const days = matching.map((e) => dayOfMonth(locale, e.time));
+      return matching[0]!.quarter === 0 ? locale.newOn(days, month) : locale.fullOn(days, month);
+    });
+  return clauses.join(", ");
 }
 
 export function gridPageCopy(locale: Locale, year: number, month0: number | null): PageCopy {

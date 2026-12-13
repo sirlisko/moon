@@ -1,5 +1,9 @@
-import { capitalize } from "./text.js";
+import { capitalize, joinList } from "./text.js";
 import type { Locale } from "./types.js";
+
+// "em 1º e 31 de maio"
+const onDays = (days: number[], month: string) =>
+  `em ${joinList("pt-BR", days.map((d) => (d === 1 ? "1º" : String(d))))} de ${month}`;
 
 export const pt: Locale = {
   code: "pt",
@@ -12,31 +16,34 @@ export const pt: Locale = {
     "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
   ],
   timeZone: "America/Sao_Paulo",
-  timeZoneNote: "Horário de Brasília.",
+  timeZoneNote: "Horário de Brasília (BRT).",
   quarterNames: ["Lua nova", "Quarto crescente", "Lua cheia", "Quarto minguante"],
-  datesLabel: "Datas das fases",
+  firstDay: "1º",
+  phaseTime: (date, time) => `${date} às ${time}`,
+  monthYear: (m, y) => `${m} de ${y}`,
+  datesLabel: "Datas e horários das fases",
   closeLabel: "Fechar",
   availableIn: "Disponível em português",
-  fullOn: (d) => `lua cheia em ${d}`,
-  newOn: (d) => `lua nova em ${d}`,
+  fullOn: (days, m) => `lua cheia ${onDays(days, m)}`,
+  newOn: (days, m) => `lua nova ${onDays(days, m)}`,
   home: {
-    title: "Fase da lua hoje — Lua 3D ao vivo e calendário lunar",
+    title: "Fase da lua hoje — Lua 3D em tempo real e calendário lunar",
     description:
-      "A fase da lua de hoje em uma Lua 3D ao vivo feita com imagens da NASA, para onde olhar a partir de onde você está e um calendário lunar com a fase de cada dia.",
-    heading: "A fase da lua de hoje e um calendário com a lua de cada dia",
+      "A fase da Lua de hoje em uma Lua 3D em tempo real feita com imagens da NASA, onde encontrar a Lua no céu da sua cidade e um calendário lunar com a fase de cada dia.",
+    heading: "A fase da lua de hoje e um calendário lunar dia a dia",
     intro:
-      "Um modelo 3D da Lua ao vivo com a fase e a libração reais desta noite, feito com imagens do Lunar Reconnaissance Orbiter da NASA. Se você compartilhar sua localização, ele também mostra a altura da Lua, para onde olhar e os horários em que a Lua nasce e se põe.",
+      "Um modelo 3D da Lua em tempo real com a fase e a libração reais deste momento, feito com imagens do Lunar Reconnaissance Orbiter da NASA. Se você compartilhar sua localização, ele também mostra a altura da Lua no céu, para onde olhar e o horário do nascer e do pôr da Lua.",
   },
   year: (y) => ({
     title: `Calendário lunar ${y} — Fases da lua, lua cheia e lua nova`,
-    description: `Todas as luas cheias, luas novas e quartos de ${y} com data e hora, ao lado de um calendário 3D com a lua de cada dia feito com imagens da NASA.`,
-    heading: `Fases da lua ${y}`,
-    intro: `Todas as luas novas, quartos crescentes, luas cheias e quartos minguantes de ${y}. Cada dia do ano aparece como uma lua 3D iluminada; abra qualquer dia para ver a Lua como ela vai aparecer de onde você está.`,
+    description: `Todas as luas cheias, luas novas, quartos crescentes e minguantes de ${y} com data e hora, e um calendário com a Lua 3D de cada dia, feito com imagens da NASA.`,
+    heading: `Fases da lua em ${y}`,
+    intro: `Todas as luas novas, quartos crescentes, luas cheias e quartos minguantes de ${y}. Cada dia do ano aparece como uma Lua 3D iluminada; toque em qualquer dia para ver como a Lua aparece no seu céu.`,
   }),
   month: (m, y, summary) => ({
     title: `Fases da lua ${m} ${y} — Lua cheia e lua nova`,
     description: `${capitalize(m)} de ${y}: ${summary ? `${summary}. ` : ""}Todas as fases com horário e uma Lua 3D para cada dia, com imagens da NASA.`,
     heading: `Fases da lua em ${m} de ${y}`,
-    intro: `Lua nova, quarto crescente, lua cheia e quarto minguante em ${m} de ${y}, com cada dia do mês como uma Lua 3D.`,
+    intro: `Lua nova, quarto crescente, lua cheia e quarto minguante em ${m} de ${y}, com uma Lua 3D para cada dia do mês.`,
   }),
 };

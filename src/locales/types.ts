@@ -24,16 +24,24 @@ export interface Locale {
   timeZone: string;
   timeZoneNote: string;
   quarterNames: readonly [string, string, string, string];
+  // How "1" reads as the first of a month, where Intl doesn't write it the
+  // way the language does ("1°", "1er", "1º").
+  firstDay?: string;
+  // Joins a formatted date ("Fri, Jan 22") and time ("1:17 PM") in a phase list.
+  phaseTime(date: string, time: string): string;
+  monthYear(month: string, year: number): string;
   datesLabel: string;
   closeLabel: string;
   // Written in this locale's own language: offered to visitors whose browser
   // prefers it while they are on another locale's page.
   availableIn: string;
-  fullOn(dates: string): string;
-  newOn(dates: string): string;
+  // The days of one month a phase falls on, e.g. [1, 31] and "maggio" →
+  // "luna piena il 1° e il 31 maggio".
+  fullOn(days: number[], month: string): string;
+  newOn(days: number[], month: string): string;
   home: PageCopy;
   year(year: number): PageCopy;
-  // `summary` is fullOn/newOn already joined, e.g. "full moon on 22 January,
-  // new moon on 7 January"; empty in the rare month with neither.
+  // `summary` is fullOn/newOn already joined in date order, e.g. "new moon on
+  // January 7, full moon on January 22"; empty in the rare month with neither.
   month(monthName: string, year: number, summary: string): PageCopy;
 }

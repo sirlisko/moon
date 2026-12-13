@@ -406,7 +406,7 @@ function setView(kind: AppView) {
   } else if (kind === "month" || kind === "year") {
     gridNav.hidden = false;
     const month = monthName(locale, state.month);
-    gridLabel.textContent = kind === "month" ? `${capitalize(month)} ${state.year}` : `${state.year}`;
+    gridLabel.textContent = kind === "month" ? locale.monthYear(capitalize(month), state.year) : `${state.year}`;
     // The same titles the prerendered pages carry.
     document.title = kind === "month" ? locale.month(month, state.year, "").title : locale.year(state.year).title;
     const months = kind === "month" ? [state.month] : [...Array(12).keys()];

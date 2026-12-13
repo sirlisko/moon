@@ -1,4 +1,8 @@
+import { joinList } from "./text.js";
 import type { Locale } from "./types.js";
+
+// "May 1 and May 31"
+const onDays = (days: number[], month: string) => joinList("en", days.map((d) => `${month} ${d}`));
 
 export const en: Locale = {
   code: "en",
@@ -13,29 +17,31 @@ export const en: Locale = {
   timeZone: "UTC",
   timeZoneNote: "Times in UTC.",
   quarterNames: ["New Moon", "First Quarter", "Full Moon", "Last Quarter"],
-  datesLabel: "Phase dates",
+  phaseTime: (date, time) => `${date}, ${time}`,
+  monthYear: (m, y) => `${m} ${y}`,
+  datesLabel: "Phase dates & times",
   closeLabel: "Close",
   availableIn: "Also in English",
-  fullOn: (d) => `full moon on ${d}`,
-  newOn: (d) => `new moon on ${d}`,
+  fullOn: (days, m) => `full moon on ${onDays(days, m)}`,
+  newOn: (days, m) => `new moon on ${onDays(days, m)}`,
   home: {
     title: "Moon Phase Today — Live 3D Moon & Lunar Calendar",
     description:
-      "See tonight's moon phase on a live 3D Moon built from real NASA imagery, plus where to look for it from your location and a calendar of every day's phase.",
-    heading: "Moon phase today, and a calendar of every day's moon",
+      "See tonight's moon phase on a live 3D Moon built from NASA imagery. Find where to look from your location and browse a daily lunar calendar.",
+    heading: "Today's Moon Phase and Daily Lunar Calendar",
     intro:
-      "A live 3D model of the Moon showing tonight's real phase and libration, rendered from NASA Lunar Reconnaissance Orbiter imagery. Share your location and it also shows how high the Moon is, which way to look for it, and moonrise and moonset times.",
+      "A live 3D model of the Moon showing its real phase and libration right now, rendered from NASA Lunar Reconnaissance Orbiter imagery. Share your location and it also shows how high the Moon is, which way to look for it, and moonrise and moonset times.",
   },
   year: (y) => ({
     title: `Moon Phases ${y} — Full Moon & New Moon Calendar`,
-    description: `Every full moon, new moon and quarter of ${y}, with dates and times, beside a live 3D calendar of each day's moon built from NASA imagery.`,
+    description: `Every full moon, new moon, first and last quarter of ${y}, with dates and times, plus a 3D calendar of each day's Moon built from NASA imagery.`,
     heading: `Moon phases ${y}`,
-    intro: `All the new moons, first quarters, full moons and last quarters of ${y}. Each day of the year is drawn as its own lit 3D moon; open any day to see the Moon as it will look from where you are.`,
+    intro: `All the new moons, first quarters, full moons and last quarters of ${y}. Each day of the year is shown as its own 3D Moon; pick any day to see the Moon as it looks from where you are.`,
   }),
   month: (m, y, summary) => ({
     title: `Moon Phases ${m} ${y} — Full Moon & New Moon Dates`,
-    description: `${m} ${y}: ${summary ? `${summary}. ` : ""}Every phase with its time, and a live 3D moon for each day, built from NASA imagery.`,
+    description: `${m} ${y}: ${summary ? `${summary}. ` : ""}All four phases with exact times, and a 3D Moon for each day, built from NASA imagery.`,
     heading: `Moon phases in ${m} ${y}`,
-    intro: `The new moon, first quarter, full moon and last quarter of ${m} ${y}, with each day of the month drawn as its own 3D moon.`,
+    intro: `The new moon, first quarter, full moon and last quarter of ${m} ${y}, with each day of the month shown as its own 3D Moon.`,
   }),
 };

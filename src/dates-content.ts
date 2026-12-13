@@ -17,19 +17,29 @@ function link(locale: Locale, route: GridRoute, label: string, rel = ""): string
   return `<a href="${gridPath(locale, route)}" data-year="${route.year}"${month}${relAttr}>${escapeHtml(label)}</a>`;
 }
 
-function phaseList(locale: Locale, events: PhaseEvent[]): string {
-  const format = new Intl.DateTimeFormat(locale.lang, {
+function phaseTimeFormatter(locale: Locale): (date: Date) => string {
+  const day = new Intl.DateTimeFormat(locale.lang, {
     weekday: "short",
     day: "numeric",
     month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
     timeZone: locale.timeZone,
   });
+  const clock = new Intl.DateTimeFormat(locale.lang, { hour: "numeric", minute: "2-digit", timeZone: locale.timeZone });
+  return (date) => {
+    const dayText = day
+      .formatToParts(date)
+      .map((p) => (p.type === "day" && p.value === "1" && locale.firstDay ? locale.firstDay : p.value))
+      .join("");
+    return locale.phaseTime(dayText, clock.format(date));
+  };
+}
+
+function phaseList(locale: Locale, events: PhaseEvent[]): string {
+  const format = phaseTimeFormatter(locale);
   const items = events.map(
     (e) =>
       `<li class="phase-${e.quarter}"><span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
-      `<time datetime="${e.time.toISOString()}">${escapeHtml(format.format(e.time))}</time></li>`
+      `<time datetime="${e.time.toISOString()}">${escapeHtml(format(e.time))}</time></li>`
   );
   return `<ul class="phase-list">${items.join("")}</ul>`;
 }
@@ -37,7 +47,7 @@ function phaseList(locale: Locale, events: PhaseEvent[]): string {
 function label(locale: Locale, route: GridRoute): string {
   return route.month0 === null
     ? String(route.year)
-    : `${capitalize(monthName(locale, route.month0))} ${route.year}`;
+    : locale.monthYear(capitalize(monthName(locale, route.month0)), route.year);
 }
 
 function siblingLinks(locale: Locale, route: GridRoute): string {

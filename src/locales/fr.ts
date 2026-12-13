@@ -1,5 +1,12 @@
-import { capitalize } from "./text.js";
+import { capitalize, joinList } from "./text.js";
 import type { Locale } from "./types.js";
+
+// Before ":" and ";", as French typography wants.
+const NBSP = "\u00a0";
+
+// "le 1er et le 31 mai"
+const onDays = (days: number[], month: string) =>
+  `${joinList("fr", days.map((d) => (d === 1 ? "le 1er" : `le ${d}`)))} ${month}`;
 
 export const fr: Locale = {
   code: "fr",
@@ -12,31 +19,34 @@ export const fr: Locale = {
     "juillet", "aout", "septembre", "octobre", "novembre", "decembre",
   ],
   timeZone: "Europe/Paris",
-  timeZoneNote: "Heures de Paris.",
+  timeZoneNote: "Heure de Paris.",
   quarterNames: ["Nouvelle lune", "Premier quartier", "Pleine lune", "Dernier quartier"],
-  datesLabel: "Dates des phases",
+  firstDay: "1er",
+  phaseTime: (date, time) => `${date} à ${time}`,
+  monthYear: (m, y) => `${m} ${y}`,
+  datesLabel: "Dates des phases lunaires",
   closeLabel: "Fermer",
-  availableIn: "Aussi en français",
-  fullOn: (d) => `pleine lune le ${d}`,
-  newOn: (d) => `nouvelle lune le ${d}`,
+  availableIn: "Disponible en français",
+  fullOn: (days, m) => `pleine lune ${onDays(days, m)}`,
+  newOn: (days, m) => `nouvelle lune ${onDays(days, m)}`,
   home: {
-    title: "Phase de la lune aujourd'hui — Lune 3D en direct et calendrier lunaire",
+    title: "Phase de la lune aujourd'hui — Lune 3D en temps réel et calendrier lunaire",
     description:
-      "La phase de la lune de ce soir sur une Lune 3D en direct construite à partir d'images de la NASA, où la regarder depuis chez vous et un calendrier lunaire avec la phase de chaque jour.",
-    heading: "La phase de la lune aujourd'hui et un calendrier avec la lune de chaque jour",
+      "La phase de la Lune en ce moment sur une Lune 3D en temps réel réalisée à partir d'images de la NASA, où la regarder depuis chez vous et un calendrier lunaire avec la phase de chaque jour.",
+    heading: "Phase de la Lune aujourd'hui et calendrier lunaire jour par jour",
     intro:
-      "Un modèle 3D de la Lune en direct avec la phase et la libration réelles de ce soir, construit à partir des images du Lunar Reconnaissance Orbiter de la NASA. Si vous partagez votre position, il indique aussi la hauteur de la Lune, la direction où regarder et les heures de lever et de coucher.",
+      "Un modèle 3D de la Lune en temps réel avec la phase et la libration actuelles, réalisé à partir des images du Lunar Reconnaissance Orbiter de la NASA. Si vous partagez votre position, il indique aussi la hauteur de la Lune, dans quelle direction regarder et les heures de lever et de coucher.",
   },
   year: (y) => ({
     title: `Calendrier lunaire ${y} — Phases de la lune, pleine lune et nouvelle lune`,
-    description: `Toutes les pleines lunes, nouvelles lunes et quartiers de ${y} avec date et heure, à côté d'un calendrier 3D montrant la lune de chaque jour à partir d'images de la NASA.`,
+    description: `Toutes les pleines lunes, nouvelles lunes et quartiers de ${y} avec date et heure, et un calendrier montrant la Lune 3D de chaque jour, à partir d'images de la NASA.`,
     heading: `Phases de la lune ${y}`,
-    intro: `Toutes les nouvelles lunes, premiers quartiers, pleines lunes et derniers quartiers de ${y}. Chaque jour de l'année est dessiné comme une lune 3D éclairée ; ouvrez un jour pour voir la Lune telle qu'elle apparaîtra depuis chez vous.`,
+    intro: `Toutes les nouvelles lunes, premiers quartiers, pleines lunes et derniers quartiers de ${y}. Chaque jour de l'année est représenté par une Lune 3D éclairée${NBSP}; sélectionnez un jour pour voir la Lune telle qu'elle apparaît depuis chez vous.`,
   }),
   month: (m, y, summary) => ({
     title: `Phases de la lune ${m} ${y} — Pleine lune et nouvelle lune`,
-    description: `${capitalize(m)} ${y} : ${summary ? `${summary}. ` : ""}Toutes les phases avec l'heure et une Lune 3D pour chaque jour, à partir d'images de la NASA.`,
+    description: `${capitalize(m)} ${y}${NBSP}: ${summary ? `${summary}. ` : ""}Toutes les phases avec l'heure et une Lune 3D pour chaque jour, à partir d'images de la NASA.`,
     heading: `Phases de la lune en ${m} ${y}`,
-    intro: `La nouvelle lune, le premier quartier, la pleine lune et le dernier quartier en ${m} ${y}, avec chaque jour du mois dessiné comme une Lune 3D.`,
+    intro: `La nouvelle lune, le premier quartier, la pleine lune et le dernier quartier en ${m} ${y}, avec chaque jour du mois représenté par une Lune 3D.`,
   }),
 };
