@@ -13,6 +13,7 @@ import { createPrintSignup } from "./print-signup.js";
 import { createDatePicker } from "./date-picker.js";
 import { track, trackPageview } from "./analytics.js";
 import { createDatesPanel } from "./dates-panel.js";
+import { createLanguageHint } from "./language-hint.js";
 import { monthName } from "./locales/index.js";
 import { capitalize } from "./locales/text.js";
 import { parsePath, type GridRoute } from "./routes.js";
@@ -346,6 +347,10 @@ const datesPanel = createDatesPanel({
   },
 });
 
+const languageHint = createLanguageHint(locale, chrome.getTopInset, (to) =>
+  track("language-hint", { from: locale.code, to: to.code })
+);
+
 function currentGrid(): GridRoute | null {
   if (state.view === "month") return { year: state.year, month0: state.month };
   if (state.view === "year") return { year: state.year, month0: null };
@@ -467,6 +472,7 @@ function setView(kind: AppView) {
   activeView!.resize(window.innerWidth, window.innerHeight);
   syncUrl(state, locale);
   datesPanel.setRoute(currentGrid());
+  languageHint.update(currentGrid());
   trackPageview();
 }
 

@@ -1038,6 +1038,38 @@ body.no-webgl #page-intro h1 {
   font-size: 13px;
 }
 
+#language-hint {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 14px;
+  background: rgba(20, 20, 24, 0.85);
+  border: 1px solid rgba(255, 176, 32, 0.4);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#language-hint a {
+  color: #ffb020;
+}
+#language-hint button {
+  padding: 2px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+}
+#language-hint svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
 @media (max-width: 480px) {
   #dates-panel {
     left: 8px;

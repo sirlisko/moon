@@ -39,3 +39,14 @@ test("an old query link moves to the page path, and a year without a page keeps 
   await expect(page.locator("#grid-label")).toHaveText("2050");
   await expect(page).toHaveURL(/\/mondphase-heute\/\?view=year&year=2050$/);
 });
+
+test.describe("with an Italian browser", () => {
+  test.use({ locale: "it-IT" });
+
+  test("an English page offers the Italian version of the same grid", async ({ page }) => {
+    await page.goto("/moon-phases/2027/march/");
+    const link = page.locator("#language-hint a");
+    await expect(link).toHaveText("Disponibile in italiano");
+    await expect(link).toHaveAttribute("href", "/fasi-lunari/2027/marzo/");
+  });
+});
