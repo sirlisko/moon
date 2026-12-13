@@ -23,6 +23,8 @@ export interface Locale {
   // app that re-renders it agree; this is the one most readers live in.
   timeZone: string;
   timeZoneNote: string;
+  // For the panel once it shows the visitor's own zone, named by its city.
+  localTimeNote(city: string): string;
   quarterNames: readonly [string, string, string, string];
   // How "1" reads as the first of a month, where Intl doesn't write it the
   // way the language does ("1°", "1er", "1º").

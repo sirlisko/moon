@@ -17,8 +17,9 @@ interface DatesPanelOptions {
 }
 
 // The markup lives in index.html, and on a prerendered page it already holds
-// that page's dates: that copy is what search engines read, so it is left
-// alone until the panel is opened onto a different grid.
+// that page's dates in the locale's zone: that copy is what search engines
+// read, so it is left alone until the panel opens onto a different grid or
+// for a visitor in another zone.
 export function createDatesPanel({ locale, button, getTopInset, onOpen, onNavigate }: DatesPanelOptions): DatesPanel {
   const panel = document.querySelector<HTMLElement>("#dates-panel")!;
   const content = panel.querySelector<HTMLElement>("#dates-content")!;
@@ -30,16 +31,18 @@ export function createDatesPanel({ locale, button, getTopInset, onOpen, onNaviga
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", "dates-panel");
 
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const keyOf = (r: GridRoute, zone: string) => `${routeKey(r)}@${zone}`;
   let route: GridRoute | null = null;
-  let renderedKey = content.dataset.route ?? "";
+  let renderedKey = content.dataset.route ? `${content.dataset.route}@${locale.timeZone}` : "";
 
   function render() {
-    if (!route || routeKey(route) === renderedKey) return;
+    if (!route || keyOf(route, timeZone) === renderedKey) return;
     // Replacing the markup drops focus from a link that was just followed;
     // the panel takes it back so the keyboard (and Escape) stay in here.
     const hadFocus = panel.contains(document.activeElement);
-    content.innerHTML = renderDatesContent(locale, route);
-    renderedKey = routeKey(route);
+    content.innerHTML = renderDatesContent(locale, route, timeZone);
+    renderedKey = keyOf(route, timeZone);
     panel.scrollTop = 0;
     if (hadFocus || document.activeElement === document.body) panel.focus();
   }

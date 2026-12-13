@@ -17,6 +17,7 @@ export const it: Locale = {
   ],
   timeZone: "Europe/Rome",
   timeZoneNote: "Orari espressi in ora italiana.",
+  localTimeNote: (city) => `Orari nel tuo fuso orario (${city}).`,
   quarterNames: ["Luna nuova", "Primo quarto", "Luna piena", "Ultimo quarto"],
   firstDay: "1°",
   phaseTime: (date, time) => `${date} alle ${time}`,

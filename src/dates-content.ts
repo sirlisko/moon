@@ -17,14 +17,9 @@ function link(locale: Locale, route: GridRoute, label: string, rel = ""): string
   return `<a href="${gridPath(locale, route)}" data-year="${route.year}"${month}${relAttr}>${escapeHtml(label)}</a>`;
 }
 
-function phaseTimeFormatter(locale: Locale): (date: Date) => string {
-  const day = new Intl.DateTimeFormat(locale.lang, {
-    weekday: "short",
-    day: "numeric",
-    month: "long",
-    timeZone: locale.timeZone,
-  });
-  const clock = new Intl.DateTimeFormat(locale.lang, { hour: "numeric", minute: "2-digit", timeZone: locale.timeZone });
+function phaseTimeFormatter(locale: Locale, timeZone: string): (date: Date) => string {
+  const day = new Intl.DateTimeFormat(locale.lang, { weekday: "short", day: "numeric", month: "long", timeZone });
+  const clock = new Intl.DateTimeFormat(locale.lang, { hour: "numeric", minute: "2-digit", timeZone });
   return (date) => {
     const dayText = day
       .formatToParts(date)
@@ -34,8 +29,8 @@ function phaseTimeFormatter(locale: Locale): (date: Date) => string {
   };
 }
 
-function phaseList(locale: Locale, events: PhaseEvent[]): string {
-  const format = phaseTimeFormatter(locale);
+function phaseList(locale: Locale, events: PhaseEvent[], timeZone: string): string {
+  const format = phaseTimeFormatter(locale, timeZone);
   const items = events.map(
     (e) =>
       `<li class="phase-${e.quarter}"><span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
@@ -64,23 +59,30 @@ function siblingLinks(locale: Locale, route: GridRoute): string {
   return `<nav class="dates-links">${parts.filter(Boolean).join("")}</nav>`;
 }
 
-function monthSection(locale: Locale, year: number, month0: number): string {
+function monthSection(locale: Locale, year: number, month0: number, timeZone: string): string {
   const route = { year, month0 };
   const heading = link(locale, route, label(locale, route)) || escapeHtml(label(locale, route));
-  return `<h3>${heading}</h3>${phaseList(locale, phaseEvents(year, month0, locale.timeZone))}`;
+  return `<h3>${heading}</h3>${phaseList(locale, phaseEvents(year, month0, timeZone), timeZone)}`;
 }
 
-export function renderDatesContent(locale: Locale, route: GridRoute): string {
+function cityOf(timeZone: string): string {
+  return timeZone.split("/").pop()!.replace(/_/g, " ");
+}
+
+// The build renders in the locale's zone; the app passes the visitor's, so a
+// reader in Mexico City isn't left converting from Madrid time.
+export function renderDatesContent(locale: Locale, route: GridRoute, timeZone = locale.timeZone): string {
   const copy = gridPageCopy(locale, route.year, route.month0);
+  const note = timeZone === locale.timeZone ? locale.timeZoneNote : locale.localTimeNote(cityOf(timeZone));
   const body =
     route.month0 === null
-      ? [...Array(12).keys()].map((m) => monthSection(locale, route.year, m)).join("")
-      : phaseList(locale, phaseEvents(route.year, route.month0, locale.timeZone));
+      ? [...Array(12).keys()].map((m) => monthSection(locale, route.year, m, timeZone)).join("")
+      : phaseList(locale, phaseEvents(route.year, route.month0, timeZone), timeZone);
   return (
     `<h2 id="dates-title">${escapeHtml(copy.heading)}</h2>` +
     `<p class="dates-intro">${escapeHtml(copy.intro)}</p>` +
     body +
-    `<p class="dates-note">${escapeHtml(locale.timeZoneNote)}</p>` +
+    `<p class="dates-note">${escapeHtml(note)}</p>` +
     siblingLinks(locale, route)
   );
 }

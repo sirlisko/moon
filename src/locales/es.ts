@@ -16,6 +16,7 @@ export const es: Locale = {
   ],
   timeZone: "Europe/Madrid",
   timeZoneNote: "Horas en hora peninsular española.",
+  localTimeNote: (city) => `Horas en tu zona horaria (${city}).`,
   quarterNames: ["Luna nueva", "Cuarto creciente", "Luna llena", "Cuarto menguante"],
   // Intl writes "jue, 7 de enero"; the comma after the weekday reads wrong.
   phaseTime: (date, time) => `${date.replace(",", "")}, ${time} h`,

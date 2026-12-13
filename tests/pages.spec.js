@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+test.use({ timezoneId: "Europe/Rome" });
+
 test("a localized month path opens that month in its language", async ({ page }) => {
   await page.goto("/fasi-lunari/2027/gennaio/");
   await expect(page.locator("#grid-label")).toHaveText("Gennaio 2027");
@@ -48,5 +50,17 @@ test.describe("with an Italian browser", () => {
     const link = page.locator("#language-hint a");
     await expect(link).toHaveText("Disponibile in italiano");
     await expect(link).toHaveAttribute("href", "/fasi-lunari/2027/marzo/");
+  });
+});
+
+test.describe("in another time zone", () => {
+  test.use({ timezoneId: "America/Mexico_City" });
+
+  test("the panel shows phase times in the visitor's zone", async ({ page }) => {
+    await page.goto("/fases-de-la-luna/2027/enero/");
+    await page.click("#dates-button");
+    const panel = page.locator("#dates-panel");
+    await expect(panel.locator(".phase-0 time")).toHaveText("jue 7 de enero, 14:25 h");
+    await expect(panel.locator(".dates-note")).toHaveText("Horas en tu zona horaria (Mexico City).");
   });
 });
