@@ -33,7 +33,9 @@ function monthSummary(locale: Locale, year: number, month0: number): string {
     .sort((a, b) => a[0]!.time.getTime() - b[0]!.time.getTime())
     .map((matching) => {
       const days = matching.map((e) => dayOfMonth(locale, e.time));
-      return matching[0]!.quarter === 0 ? locale.newOn(days, month) : locale.fullOn(days, month);
+      if (matching[0]!.quarter === 0) return locale.newOn(days, month);
+      const full = locale.fullOn(days, month);
+      return days.length > 1 ? `${full} ${locale.blueMoon}` : full;
     });
   return clauses.join(", ");
 }

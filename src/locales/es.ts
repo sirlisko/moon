@@ -25,6 +25,7 @@ export const es: Locale = {
   closeLabel: "Cerrar",
   availableIn: "Disponible en español",
   fullOn: (days, m) => `luna llena ${onDays(days, m)}`,
+  blueMoon: "(luna azul)",
   newOn: (days, m) => `luna nueva ${onDays(days, m)}`,
   home: {
     title: "Fase lunar hoy — Luna 3D en tiempo real y calendario lunar",
@@ -41,7 +42,7 @@ export const es: Locale = {
     intro: `Todas las lunas nuevas, cuartos crecientes, lunas llenas y cuartos menguantes de ${y}. Cada día del año tiene su propia Luna 3D iluminada; elige cualquier día para ver la Luna tal como se ve desde tu ubicación.`,
   }),
   month: (m, y, summary) => ({
-    title: `Fases de la luna ${m} ${y} — Luna llena y luna nueva`,
+    title: `Calendario lunar ${m} ${y}: fases de la luna y luna llena`,
     description: `${capitalize(m)} de ${y}: ${summary ? `${summary}. ` : ""}Todas las fases con su hora y una Luna 3D para cada día, con imágenes de la NASA.`,
     heading: `Fases de la luna en ${m} de ${y}`,
     intro: `Luna nueva, cuarto creciente, luna llena y cuarto menguante de ${m} de ${y}, y una Luna 3D para cada día del mes.`,

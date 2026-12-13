@@ -40,6 +40,8 @@ export interface Locale {
   // The days of one month a phase falls on, e.g. [1, 31] and "maggio" →
   // "luna piena il 1° e il 31 maggio".
   fullOn(days: number[], month: string): string;
+  // Appended to fullOn in a month with two full moons: people search for it.
+  blueMoon: string;
   newOn(days: number[], month: string): string;
   home: PageCopy;
   year(year: number): PageCopy;

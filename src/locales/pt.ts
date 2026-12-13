@@ -26,9 +26,10 @@ export const pt: Locale = {
   closeLabel: "Fechar",
   availableIn: "Disponível em português",
   fullOn: (days, m) => `lua cheia ${onDays(days, m)}`,
+  blueMoon: "(lua azul)",
   newOn: (days, m) => `lua nova ${onDays(days, m)}`,
   home: {
-    title: "Fase da lua hoje — Lua 3D em tempo real e calendário lunar",
+    title: "Fase da lua hoje: qual é a lua de hoje? Lua 3D e calendário lunar",
     description:
       "A fase da Lua de hoje em uma Lua 3D em tempo real feita com imagens da NASA, onde encontrar a Lua no céu da sua cidade e um calendário lunar com a fase de cada dia.",
     heading: "A fase da lua de hoje e um calendário lunar dia a dia",
@@ -42,7 +43,7 @@ export const pt: Locale = {
     intro: `Todas as luas novas, quartos crescentes, luas cheias e quartos minguantes de ${y}. Cada dia do ano aparece como uma Lua 3D iluminada; toque em qualquer dia para ver como a Lua aparece no seu céu.`,
   }),
   month: (m, y, summary) => ({
-    title: `Fases da lua ${m} ${y} — Lua cheia e lua nova`,
+    title: `Fases da lua ${m} ${y}: lua cheia, lua nova e calendário lunar`,
     description: `${capitalize(m)} de ${y}: ${summary ? `${summary}. ` : ""}Todas as fases com horário e uma Lua 3D para cada dia, com imagens da NASA.`,
     heading: `Fases da lua em ${m} de ${y}`,
     intro: `Lua nova, quarto crescente, lua cheia e quarto minguante em ${m} de ${y}, com uma Lua 3D para cada dia do mês.`,

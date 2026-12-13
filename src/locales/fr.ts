@@ -13,7 +13,7 @@ export const fr: Locale = {
   lang: "fr",
   ogLocale: "fr_FR",
   homePath: "/phase-lune-aujourdhui/",
-  section: "phases-de-la-lune",
+  section: "calendrier-lunaire",
   monthSlugs: [
     "janvier", "fevrier", "mars", "avril", "mai", "juin",
     "juillet", "aout", "septembre", "octobre", "novembre", "decembre",
@@ -29,9 +29,10 @@ export const fr: Locale = {
   closeLabel: "Fermer",
   availableIn: "Disponible en français",
   fullOn: (days, m) => `pleine lune ${onDays(days, m)}`,
+  blueMoon: "(lune bleue)",
   newOn: (days, m) => `nouvelle lune ${onDays(days, m)}`,
   home: {
-    title: "Phase de la lune aujourd'hui — Lune 3D en temps réel et calendrier lunaire",
+    title: "Phase de la lune aujourd'hui et ce soir — Lune 3D et calendrier lunaire",
     description:
       "La phase de la Lune en ce moment sur une Lune 3D en temps réel réalisée à partir d'images de la NASA, où la regarder depuis chez vous et un calendrier lunaire avec la phase de chaque jour.",
     heading: "Phase de la Lune aujourd'hui et calendrier lunaire jour par jour",
@@ -41,11 +42,11 @@ export const fr: Locale = {
   year: (y) => ({
     title: `Calendrier lunaire ${y} — Phases de la lune, pleine lune et nouvelle lune`,
     description: `Toutes les pleines lunes, nouvelles lunes et quartiers de ${y} avec date et heure, et un calendrier montrant la Lune 3D de chaque jour, à partir d'images de la NASA.`,
-    heading: `Phases de la lune ${y}`,
+    heading: `Calendrier lunaire ${y}${NBSP}: phases de la Lune`,
     intro: `Toutes les nouvelles lunes, premiers quartiers, pleines lunes et derniers quartiers de ${y}. Chaque jour de l'année est représenté par une Lune 3D éclairée${NBSP}; sélectionnez un jour pour voir la Lune telle qu'elle apparaît depuis chez vous.`,
   }),
   month: (m, y, summary) => ({
-    title: `Phases de la lune ${m} ${y} — Pleine lune et nouvelle lune`,
+    title: `Calendrier lunaire ${m} ${y}${NBSP}: phases, pleine lune et nouvelle lune`,
     description: `${capitalize(m)} ${y}${NBSP}: ${summary ? `${summary}. ` : ""}Toutes les phases avec l'heure et une Lune 3D pour chaque jour, à partir d'images de la NASA.`,
     heading: `Phases de la lune en ${m} ${y}`,
     intro: `La nouvelle lune, le premier quartier, la pleine lune et le dernier quartier en ${m} ${y}, avec chaque jour du mois représenté par une Lune 3D.`,

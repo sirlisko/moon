@@ -14,9 +14,9 @@ describe("routes", () => {
   });
 
   it("tells languages apart even where month names coincide", () => {
-    expect(parsePath("/fasi-lunari/2027/marzo/").locale.code).toBe("it");
+    expect(parsePath("/calendario-lunare/2027/marzo/").locale.code).toBe("it");
     expect(parsePath("/fases-de-la-luna/2027/marzo/").locale.code).toBe("es");
-    expect(parsePath("/mondphasen/2027/april/").locale.code).toBe("de");
+    expect(parsePath("/mondkalender/2027/april/").locale.code).toBe("de");
     expect(parsePath("/moon-phases/2027/april/").locale.code).toBe("en");
   });
 
@@ -27,7 +27,7 @@ describe("routes", () => {
   });
 
   it("falls back to English today for anything else", () => {
-    for (const path of ["/", "/nope/", "/moon-phases/20x7/", "/fasi-lunari/2027/january/"]) {
+    for (const path of ["/", "/nope/", "/moon-phases/20x7/", "/calendario-lunare/2027/january/"]) {
       const parsed = parsePath(path);
       expect(parsed.grid).toBeNull();
     }

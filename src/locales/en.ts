@@ -24,6 +24,7 @@ export const en: Locale = {
   closeLabel: "Close",
   availableIn: "Also in English",
   fullOn: (days, m) => `full moon on ${onDays(days, m)}`,
+  blueMoon: "(a blue moon)",
   newOn: (days, m) => `new moon on ${onDays(days, m)}`,
   home: {
     title: "Moon Phase Today — Live 3D Moon & Lunar Calendar",
@@ -34,7 +35,7 @@ export const en: Locale = {
       "A live 3D model of the Moon showing its real phase and libration right now, rendered from NASA Lunar Reconnaissance Orbiter imagery. Share your location and it also shows how high the Moon is, which way to look for it, and moonrise and moonset times.",
   },
   year: (y) => ({
-    title: `Moon Phases ${y} — Full Moon & New Moon Calendar`,
+    title: `Moon Phases ${y}: Full Moon Calendar & Dates`,
     description: `Every full moon, new moon, first and last quarter of ${y}, with dates and times, plus a 3D calendar of each day's Moon built from NASA imagery.`,
     heading: `Moon phases ${y}`,
     intro: `All the new moons, first quarters, full moons and last quarters of ${y}. Each day of the year is shown as its own 3D Moon; pick any day to see the Moon as it looks from where you are.`,

@@ -9,7 +9,7 @@ export const de: Locale = {
   lang: "de",
   ogLocale: "de_DE",
   homePath: "/mondphase-heute/",
-  section: "mondphasen",
+  section: "mondkalender",
   monthSlugs: [
     "januar", "februar", "maerz", "april", "mai", "juni",
     "juli", "august", "september", "oktober", "november", "dezember",
@@ -24,6 +24,7 @@ export const de: Locale = {
   closeLabel: "Schließen",
   availableIn: "Auch auf Deutsch",
   fullOn: (days, m) => `Vollmond ${onDays(days, m)}`,
+  blueMoon: "(Blue Moon)",
   newOn: (days, m) => `Neumond ${onDays(days, m)}`,
   home: {
     title: "Mondphase heute – 3D-Mond in Echtzeit und Mondkalender",
@@ -36,7 +37,7 @@ export const de: Locale = {
   year: (y) => ({
     title: `Mondkalender ${y} – Vollmond, Neumond und alle Mondphasen`,
     description: `Alle Vollmond- und Neumond-Termine ${y} und die Viertel mit Datum und Uhrzeit, dazu ein Mondkalender mit einem 3D-Mond aus NASA-Bildern für jeden Tag.`,
-    heading: `Mondphasen ${y}`,
+    heading: `Mondkalender ${y}: alle Mondphasen`,
     intro: `Alle Neumonde, ersten Viertel, Vollmonde und letzten Viertel im Jahr ${y}. Jeder Tag des Jahres ist als eigener beleuchteter 3D-Mond dargestellt; wähle einen Tag, um den Mond so zu sehen, wie er von deinem Standort aus aussieht.`,
   }),
   month: (m, y, summary) => ({

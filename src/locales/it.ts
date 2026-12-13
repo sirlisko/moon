@@ -10,7 +10,7 @@ export const it: Locale = {
   lang: "it",
   ogLocale: "it_IT",
   homePath: "/fase-lunare-oggi/",
-  section: "fasi-lunari",
+  section: "calendario-lunare",
   monthSlugs: [
     "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
     "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
@@ -26,24 +26,25 @@ export const it: Locale = {
   closeLabel: "Chiudi",
   availableIn: "Disponibile in italiano",
   fullOn: (days, m) => `luna piena ${onDays(days, m)}`,
+  blueMoon: "(luna blu)",
   newOn: (days, m) => `luna nuova ${onDays(days, m)}`,
   home: {
-    title: "Fase lunare oggi — Luna 3D in tempo reale e calendario lunare",
+    title: "Luna oggi: fase lunare in 3D in tempo reale e calendario lunare",
     description:
       "La fase della Luna di oggi su una Luna 3D in tempo reale realizzata con immagini NASA, dove trovarla in cielo dalla tua posizione e un calendario lunare con la fase di ogni giorno.",
-    heading: "La fase lunare di oggi e il calendario lunare giorno per giorno",
+    heading: "Che luna c'è oggi? La fase lunare e il calendario lunare giorno per giorno",
     intro:
       "Un modello 3D della Luna in tempo reale, con la fase e la librazione reali di questo momento, realizzato con le immagini del Lunar Reconnaissance Orbiter della NASA. Se condividi la tua posizione, mostra anche quanto è alta la Luna, in che direzione guardare e gli orari in cui sorge e tramonta.",
   },
   year: (y) => ({
     title: `Calendario lunare ${y} — Fasi lunari, luna piena e luna nuova`,
     description: `Tutte le lune piene, le lune nuove e i quarti del ${y} con data e ora, e un calendario con una Luna 3D per ogni giorno, realizzata con immagini NASA.`,
-    heading: `Fasi lunari ${y}`,
+    heading: `Calendario lunare ${y}: le fasi lunari`,
     intro: `Tutte le lune nuove, i primi quarti, le lune piene e gli ultimi quarti del ${y}. Ogni giorno dell'anno è rappresentato da una Luna 3D illuminata: clicca su un giorno per vedere la Luna come appare dalla tua posizione.`,
   }),
   month: (m, y, summary) => ({
-    title: `Fasi lunari ${m} ${y} — Luna piena e luna nuova`,
-    description: `${capitalize(m)} ${y}: ${summary ? `${summary}. ` : ""}Tutte le fasi con l'orario e una Luna 3D per ogni giorno, realizzata con immagini NASA.`,
+    title: `Calendario lunare ${m} ${y}: fasi lunari e luna piena`,
+    description: `${capitalize(m)} ${y}: ${summary ? `${summary}. ` : ""}Tutte le fasi con gli orari e una Luna 3D per ogni giorno, realizzata con immagini NASA.`,
     heading: `Fasi lunari di ${m} ${y}`,
     intro: `Luna nuova, primo quarto, luna piena e ultimo quarto di ${m} ${y}, con ogni giorno del mese rappresentato da una Luna 3D.`,
   }),
