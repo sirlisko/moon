@@ -1,0 +1,73 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import type { Plugin } from "vite";
+import { renderDatesContent } from "../../src/dates-content.js";
+import { DEFAULT_LOCALE, LOCALES, gridPageCopy, type Locale } from "../../src/locales/index.js";
+import { FIRST_PAGE_YEAR, LAST_PAGE_YEAR, gridPath, routeKey, type GridRoute } from "../../src/routes.js";
+import { ORIGIN, renderPage, type PageSpec } from "./html.js";
+
+function gridRoutes(): GridRoute[] {
+  const routes: GridRoute[] = [];
+  for (let year = FIRST_PAGE_YEAR; year <= LAST_PAGE_YEAR; year++) {
+    routes.push({ year, month0: null });
+    for (let month0 = 0; month0 < 12; month0++) routes.push({ year, month0 });
+  }
+  return routes;
+}
+
+function homePage(locale: Locale): PageSpec {
+  return {
+    path: locale.homePath,
+    lang: locale.lang,
+    ogLocale: locale.ogLocale,
+    copy: locale.home,
+    alternates: LOCALES.map((l) => ({ lang: l.lang, path: l.homePath })),
+  };
+}
+
+function gridPage(locale: Locale, route: GridRoute): PageSpec {
+  return {
+    path: gridPath(locale, route),
+    lang: locale.lang,
+    ogLocale: locale.ogLocale,
+    copy: gridPageCopy(locale, route.year, route.month0),
+    alternates: LOCALES.map((l) => ({ lang: l.lang, path: gridPath(l, route) })),
+    datesContent: { key: routeKey(route), html: renderDatesContent(locale, route) },
+  };
+}
+
+function sitemap(paths: string[]): string {
+  const urls = paths.map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+// After the build, rewrites dist/index.html into one page per language for
+// the home page and for every year and month in range, each with its own
+// title, description, canonical, hreflang alternates and phase dates. Netlify
+// serves dist/404.html for anything else; it loads the same app, which reads
+// the path itself, so an out-of-range year still opens.
+export function staticPages(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "static-pages",
+    apply: "build",
+    configResolved(config) {
+      outDir = join(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const template = readFileSync(join(outDir, "index.html"), "utf8");
+      const pages = LOCALES.flatMap((locale) => [
+        homePage(locale),
+        ...gridRoutes().map((route) => gridPage(locale, route)),
+      ]);
+      for (const page of pages) {
+        const file = join(outDir, page.path, "index.html");
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, renderPage(template, page));
+      }
+      writeFileSync(join(outDir, "404.html"), renderPage(template, { ...homePage(DEFAULT_LOCALE), noindex: true }));
+      writeFileSync(join(outDir, "sitemap.xml"), sitemap(pages.map((p) => p.path)));
+      this.info?.(`static-pages: wrote ${pages.length} pages`);
+    },
+  };
+}
