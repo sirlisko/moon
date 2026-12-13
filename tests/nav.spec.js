@@ -18,7 +18,7 @@ test("the URL reflects navigation and restores on a fresh load", async ({ page, 
   await page.goto("/");
   await page.click('button[data-view="year"]');
   await page.click("#grid-prev");
-  await expect(page).toHaveURL(/view=year&year=2025/);
+  await expect(page).toHaveURL(/\/moon-phases\/2025\/$/);
 
   const page2 = await context.newPage();
   await page2.goto(page.url());

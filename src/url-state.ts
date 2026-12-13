@@ -1,4 +1,6 @@
 import { localNoon } from "./astronomy.js";
+import type { Locale } from "./locales/index.js";
+import { gridPath, hasPage, parsePath } from "./routes.js";
 import type { AppState, AppView } from "./types.js";
 
 function formatISODate(date: Date): string {
@@ -24,7 +26,15 @@ function parseTime(value: string | null): number | null {
 // Keeps the URL a shareable/bookmarkable reflection of `state`. Uses
 // `window.location` explicitly — a bare `location` would resolve to
 // main.js's geolocation state object instead, wherever this is called from.
-export function syncUrl(state: AppState): void {
+// Year and month views get the prerendered page's path when there is one;
+// everything else is a query on the locale's home page.
+export function syncUrl(state: AppState, locale: Locale): void {
+  const grid = state.view === "month" || state.view === "year";
+  if (grid && hasPage(state.year)) {
+    const month0 = state.view === "month" ? state.month : null;
+    window.history.replaceState(null, "", gridPath(locale, { year: state.year, month0 }));
+    return;
+  }
   const params = new URLSearchParams();
   if (state.view === "month") {
     params.set("view", "month");
@@ -41,14 +51,20 @@ export function syncUrl(state: AppState): void {
   // "today" needs no params — it's the default landing state.
   // ":" is legal in a query string; left encoded, a shared time reads "06%3A30".
   const qs = params.toString().replace(/%3A/g, ":");
-  const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-  window.history.replaceState(null, "", url);
+  window.history.replaceState(null, "", qs ? `${locale.homePath}?${qs}` : locale.homePath);
 }
 
 // Restores state from a shared/bookmarked URL on load, mutating `state` in
 // place and calling `setView` for whichever view it resolves to, falling
 // back to "today" for anything missing or malformed.
 export function setViewFromUrl(state: AppState, setView: (view: AppView) => void): void {
+  const { grid } = parsePath(window.location.pathname);
+  if (grid) {
+    state.year = grid.year;
+    if (grid.month0 !== null) state.month = grid.month0;
+    setView(grid.month0 === null ? "year" : "month");
+    return;
+  }
   const params = new URLSearchParams(window.location.search);
   const view = params.get("view");
   const dateParam = params.get("date");

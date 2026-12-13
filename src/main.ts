@@ -12,6 +12,9 @@ import { createChromeButtons } from "./chrome-buttons.js";
 import { createPrintSignup } from "./print-signup.js";
 import { createDatePicker } from "./date-picker.js";
 import { track, trackPageview } from "./analytics.js";
+import { monthName } from "./locales/index.js";
+import { capitalize } from "./locales/text.js";
+import { parsePath } from "./routes.js";
 import type { AppState, AppView, GridPan, MoonOrigin, ViewInstance } from "./types.js";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#bg")!;
@@ -116,11 +119,9 @@ function onOrientationChange() {
 // an event per tick.
 let timeSliderUsed = false;
 
-// The title index.html ships, captured before any view overwrites it. The
-// today view is what "/" serves, so that's the one a search engine indexes —
-// putting the date there instead would replace the page's only keyword-bearing
-// title with a string nobody searches for. The nav bar shows the date anyway.
-const LANDING_TITLE = document.title;
+// The page's language comes from its path, and stays for the whole visit:
+// in-app navigation keeps to that locale's URLs.
+const { locale } = parsePath(window.location.pathname);
 
 const NAV_DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
   year: "numeric",
@@ -280,7 +281,7 @@ function stepNav(delta: number, via: "button" | "key") {
       syncDetailLabel();
       chrome.layoutChromeButtons();
       activeView.resize(window.innerWidth, window.innerHeight);
-      syncUrl(state);
+      syncUrl(state, locale);
       return;
     }
   }
@@ -362,7 +363,9 @@ function setView(kind: AppView) {
     gridNav.hidden = false;
     const today = new Date();
     gridLabel.textContent = NAV_DATE_FORMAT.format(today);
-    document.title = LANDING_TITLE;
+    // The home page's search title, not the date: it's the page a search
+    // engine indexes, and the nav bar shows the date anyway.
+    document.title = locale.home.title;
     activeView = createMoonDetailView({
       date: null,
       location,
@@ -377,9 +380,10 @@ function setView(kind: AppView) {
     });
   } else if (kind === "month" || kind === "year") {
     gridNav.hidden = false;
-    gridLabel.textContent =
-      kind === "month" ? `${MONTH_NAMES[state.month]} ${state.year}` : `${state.year}`;
-    document.title = `${gridLabel.textContent} Moon Phases`;
+    const month = monthName(locale, state.month);
+    gridLabel.textContent = kind === "month" ? `${capitalize(month)} ${state.year}` : `${state.year}`;
+    // The same titles the prerendered pages carry.
+    document.title = kind === "month" ? locale.month(month, state.year, "").title : locale.year(state.year).title;
     const months = kind === "month" ? [state.month] : [...Array(12).keys()];
     activeView = createMoonGridView({
       year: state.year,
@@ -405,7 +409,7 @@ function setView(kind: AppView) {
       time: state.detailTime,
       onTimeChange: (time) => {
         state.detailTime = time;
-        syncUrl(state);
+        syncUrl(state, locale);
         if (!timeSliderUsed) {
           timeSliderUsed = true;
           track("time-slider");
@@ -441,7 +445,7 @@ function setView(kind: AppView) {
   // uses them to keep content from scrolling underneath either element).
   chrome.layoutChromeButtons();
   activeView!.resize(window.innerWidth, window.innerHeight);
-  syncUrl(state);
+  syncUrl(state, locale);
   trackPageview();
 }
 
