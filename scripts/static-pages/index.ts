@@ -46,6 +46,12 @@ function notFoundPage(locale: Locale): PageSpec {
   return { ...homePage(locale), noindex: true };
 }
 
+// Netlify serves an existing file before looking at these, so they only catch
+// paths without a page, such as a year out of range.
+function notFoundRules(locales: Locale[]): string {
+  return locales.map((l) => `/${l.section}/* /404-${l.code}.html 404\n`).join("");
+}
+
 function pageAt(pathname: string): PageSpec {
   const { locale, grid } = parsePath(pathname);
   if (!grid) return homePage(locale);
@@ -60,8 +66,8 @@ function sitemap(paths: string[]): string {
 // After the build, rewrites dist/index.html into one page per language for
 // the home page and for every year and month in range, each with its own
 // title, description, canonical, hreflang alternates and phase dates. Netlify
-// serves dist/404.html for anything else; it loads the same app, which reads
-// the path itself, so an out-of-range year still opens.
+// serves a 404 page in the path's language for anything else; it loads the same
+// app, which reads the path itself, so an out-of-range year still opens.
 export function staticPages(): Plugin {
   let outDir = "dist";
   let building = false;
@@ -92,6 +98,11 @@ export function staticPages(): Plugin {
         writeFileSync(file, renderPage(template, page));
       }
       writeFileSync(join(outDir, "404.html"), renderPage(template, notFoundPage(DEFAULT_LOCALE)));
+      const localized = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
+      for (const locale of localized) {
+        writeFileSync(join(outDir, `404-${locale.code}.html`), renderPage(template, notFoundPage(locale)));
+      }
+      writeFileSync(join(outDir, "_redirects"), notFoundRules(localized));
       writeFileSync(join(outDir, "sitemap.xml"), sitemap(pages.map((p) => p.path)));
       this.info?.(`static-pages: wrote ${pages.length} pages`);
     },
