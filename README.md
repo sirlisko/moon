@@ -1,4 +1,4 @@
-# Moon
+# Moon by sirlisko
 
 A live 3D model of the Moon, showing its real phase and position as seen from your location. Plus a calendar with every day's moon phase, like a printed lunar calendar.
 
