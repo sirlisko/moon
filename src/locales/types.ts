@@ -1,3 +1,5 @@
+import type { UiCopy } from "./ui/types.js";
+
 export type LocaleCode = "en" | "de" | "it" | "es" | "fr" | "pt";
 
 export interface PageCopy {
@@ -35,6 +37,7 @@ export interface Locale {
   datesLabel: string;
   calendarsLabel: string;
   languagesLabel: string;
+  ui: UiCopy;
   closeLabel: string;
   printStatus: { sending: string; sent: string; failed: string };
   // Written in this locale's own language: offered to visitors whose browser

@@ -50,6 +50,7 @@ export function createChromeButtons({
   onToggleCalendarMode,
   onPrintInterest,
 }: ChromeButtonsOptions): ChromeButtons {
+  const { ui } = locale;
   let showRings = readSetting(RINGS_STORAGE_KEY) === "1";
   let calendarMode = readSetting(CALENDAR_STORAGE_KEY) !== "0";
 
@@ -89,7 +90,7 @@ export function createChromeButtons({
   // Hint text describes what clicking will *do* (show vs. hide), not just
   // what the button is — the icon alone doesn't say what it controls.
   function ringsHint() {
-    return showRings ? "Hide new/full moon markers" : "Show new/full moon markers";
+    return showRings ? ui.hideRings : ui.showRings;
   }
 
   const ringsButton = document.createElement("button");
@@ -110,14 +111,14 @@ export function createChromeButtons({
     ringsButton.title = ringsHint();
     ringsButton.setAttribute("aria-label", ringsHint());
     onToggleRings?.(showRings);
-    announce?.(showRings ? "New and full moon markers on." : "New and full moon markers off.");
+    announce?.(showRings ? ui.ringsOn : ui.ringsOff);
   });
 
   // Month-view-only — swaps the continuous day-of-month strip for a
   // traditional Sun–Sat week grid. Hidden outside month view by main.js,
   // same as ringsButton is hidden outside month/year.
   function calendarModeHint() {
-    return calendarMode ? "Switch to line view" : "Switch to calendar view";
+    return calendarMode ? ui.toLineView : ui.toCalendarView;
   }
 
   const calendarModeButton = document.createElement("button");
@@ -138,11 +139,10 @@ export function createChromeButtons({
     calendarModeButton.title = calendarModeHint();
     calendarModeButton.setAttribute("aria-label", calendarModeHint());
     onToggleCalendarMode?.(calendarMode);
-    announce?.(calendarMode ? "Calendar view." : "Line view.");
+    announce?.(calendarMode ? ui.calendarView : ui.lineView);
   });
 
-  // Labelled, and wired to its panel, by dates-panel.ts: its text is in the
-  // page's language, unlike the rest of this cluster.
+  // Labelled, and wired to its panel, by dates-panel.ts.
   const datesButton = document.createElement("button");
   datesButton.id = "dates-button";
   datesButton.className = "icon-button";
@@ -151,13 +151,12 @@ export function createChromeButtons({
 
   // A fake door: there are no prints yet. Clicks are counted to decide
   // whether building the poster export and checkout is worth it.
-  const PRINT_LABEL = "Get this as a print";
   const printButton = document.createElement("button");
   printButton.id = "print-button";
   printButton.className = "icon-button";
   printButton.innerHTML = icon("printer");
-  printButton.title = PRINT_LABEL;
-  printButton.setAttribute("aria-label", PRINT_LABEL);
+  printButton.title = ui.print;
+  printButton.setAttribute("aria-label", ui.print);
   chromeButtons.appendChild(printButton);
 
   printButton.addEventListener("click", () => onPrintInterest?.());
@@ -166,8 +165,8 @@ export function createChromeButtons({
   shareButton.id = "share-button";
   shareButton.className = "icon-button";
   shareButton.innerHTML = icon("link");
-  shareButton.title = "Copy link to this view";
-  shareButton.setAttribute("aria-label", "Copy link to this view");
+  shareButton.title = ui.copyLink;
+  shareButton.setAttribute("aria-label", ui.copyLink);
   chromeButtons.appendChild(shareButton);
 
   // The async Clipboard API is unavailable over plain http and can be
@@ -205,14 +204,14 @@ export function createChromeButtons({
     track("share");
     const copied = await copyLink();
     if (copied) {
-      setShareState("check", "Link copied");
-      announce?.("Link copied to clipboard.");
+      setShareState("check", ui.linkCopied);
+      announce?.(ui.linkCopied);
     } else {
-      setShareState("close", "Couldn't copy — the link is in your address bar");
-      announce?.("Couldn't copy the link. It's in your address bar.");
+      setShareState("close", ui.copyFailed);
+      announce?.(ui.copyFailed);
     }
     if (shareResetTimer) clearTimeout(shareResetTimer);
-    shareResetTimer = setTimeout(() => setShareState("link", "Copy link to this view"), 2200);
+    shareResetTimer = setTimeout(() => setShareState("link", ui.copyLink), 2200);
   });
 
   // Markup lives in index.html rather than here: the app is a WebGL canvas,

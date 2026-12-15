@@ -9,7 +9,6 @@ import {
   localNoon,
   moonTransit,
   nextPrincipalPhase,
-  MONTH_NAMES,
 } from "./astronomy.js";
 import { Observer, SiderealTime } from "astronomy-engine";
 
@@ -172,13 +171,5 @@ describe("nextPrincipalPhase", () => {
       const days = (nextPrincipalPhase(from).time.getTime() - from.getTime()) / 86400000;
       expect(days).toBeLessThan(16);
     }
-  });
-});
-
-describe("MONTH_NAMES", () => {
-  it("has 12 names starting with January", () => {
-    expect(MONTH_NAMES).toHaveLength(12);
-    expect(MONTH_NAMES[0]).toBe("January");
-    expect(MONTH_NAMES[11]).toBe("December");
   });
 });

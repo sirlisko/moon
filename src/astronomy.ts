@@ -33,7 +33,17 @@ export interface MoonState extends MoonVisual {
   moonset: Date | null;
 }
 
-export function getPhaseName(phase: number): string {
+export type PhaseName =
+  | "New Moon"
+  | "Waxing Crescent"
+  | "First Quarter"
+  | "Waxing Gibbous"
+  | "Full Moon"
+  | "Waning Gibbous"
+  | "Last Quarter"
+  | "Waning Crescent";
+
+export function getPhaseName(phase: number): PhaseName {
   if (phase < 0.025 || phase >= 0.975) return "New Moon";
   if (phase < 0.225) return "Waxing Crescent";
   if (phase < 0.275) return "First Quarter";
@@ -169,8 +179,3 @@ export function daysInMonth(year: number, month0: number): number {
 export function localNoon(year: number, month0: number, day: number): Date {
   return new Date(year, month0, day, 12, 0, 0);
 }
-
-export const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];

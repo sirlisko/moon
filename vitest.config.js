@@ -9,7 +9,7 @@ process.env.TZ = "Europe/London";
 // never be picked up by Vitest's own runner.
 export default defineConfig({
   test: {
-    include: ["src/*.test.ts", "scripts/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
     exclude: ["tests/**", "node_modules/**"],
   },
 });

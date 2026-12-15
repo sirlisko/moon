@@ -10,7 +10,7 @@ export const de: DialogCopy = {
   howPhase: "Phase, Helligkeit und das leichte Schwanken des Mondes (die Libration) stammen aus echten astronomischen Daten und sind keine grobe Schätzung.",
   howLocation: "Wenn du deinen Standort freigibst, neigt sich der Mond so, wie du ihn am Himmel wirklich sehen würdest, und die App zeigt, wie hoch er steht und in welche Richtung du schauen musst.",
   howCalendar: "Jeder Tag im Kalender wird genauso berechnet, jeweils für 12 Uhr mittags. Klicke auf einen Tag, um ihn aus der Nähe zu sehen.",
-  howCompass: "Auf dem Smartphone zeigt „Point me at the Moon“ mit dem eingebauten Kompass, wohin du dich drehen und wie weit du nach oben schauen musst. Handykompasse richten sich nach dem magnetischen Norden und sind nur auf etwa zehn Grad genau: Sieh es als groben Hinweis, nicht als exakte Peilung.",
+  howCompass: "Auf dem Smartphone zeigt „Zeig mir den Mond“ mit dem eingebauten Kompass, wohin du dich drehen und wie weit du nach oben schauen musst. Handykompasse richten sich nach dem magnetischen Norden und sind nur auf etwa zehn Grad genau: Sieh es als groben Hinweis, nicht als exakte Peilung.",
   howPrivacy: "Dein Standort bleibt in deinem Browser. Er wird nirgendwohin gesendet.",
   howPrints: "Wenn du über Drucke informiert werden möchtest, wird deine E-Mail-Adresse bei Netlify Forms gespeichert und nur verwendet, um dir Bescheid zu geben, sobald sie erhältlich sind.",
   credits: "Quellen",

@@ -10,7 +10,7 @@ export const es: DialogCopy = {
   howPhase: "La fase, el brillo y el ligero balanceo de la Luna (llamado libración) provienen de datos astronómicos reales, no de una estimación aproximada.",
   howLocation: "Si compartes tu ubicación, la Luna también se inclina como la verías de verdad al mirar al cielo, y la aplicación muestra a qué altura está y hacia dónde mirar.",
   howCalendar: "Cada día del calendario usa los mismos cálculos, hechos para el mediodía. Haz clic en un día para verlo de cerca.",
-  howCompass: "En el móvil, «Point me at the Moon» usa la brújula integrada para mostrar hacia dónde girarte y cuánto mirar hacia arriba. Las brújulas de los móviles indican el norte magnético y tienen una precisión de unos diez grados: tómalo como una orientación, no como una medida exacta.",
+  howCompass: "En el móvil, «Indícame la Luna» usa la brújula integrada para mostrar hacia dónde girarte y cuánto mirar hacia arriba. Las brújulas de los móviles indican el norte magnético y tienen una precisión de unos diez grados: tómalo como una orientación, no como una medida exacta.",
   howPrivacy: "Tu ubicación se queda en tu navegador. Nunca se envía a ningún sitio.",
   howPrints: "Si pides información sobre las láminas, tu correo se guarda en Netlify Forms y se usa solo para avisarte cuando estén disponibles.",
   credits: "Créditos",

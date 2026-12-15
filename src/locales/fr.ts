@@ -1,5 +1,6 @@
 import { capitalize, joinList } from "./text.js";
 import type { Locale } from "./types.js";
+import { fr as ui } from "./ui/fr.js";
 
 // Before ":" and ";", as French typography wants.
 const NBSP = "\u00a0";
@@ -28,6 +29,7 @@ export const fr: Locale = {
   datesLabel: "Dates des phases lunaires",
   calendarsLabel: "Calendriers lunaires par année",
   languagesLabel: "Langues",
+  ui,
   closeLabel: "Fermer",
   printStatus: {
     sending: "Envoi en cours…",

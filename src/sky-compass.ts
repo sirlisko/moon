@@ -3,6 +3,7 @@ import type { DeviceDirection, OrientationState } from "./orientation.js";
 import { azimuthToCompass } from "./astronomy.js";
 import { setIconLabel } from "./icons.js";
 import type { IconName } from "./icons.js";
+import type { Locale } from "./locales/index.js";
 
 // A heads-up viewfinder rather than a map-style compass rose: the centre of
 // the dial is wherever the back of the phone points, and the Moon marker
@@ -31,6 +32,7 @@ export interface SkyTarget {
 }
 
 export interface SkyCompassOptions {
+  locale: Locale;
   orientation: OrientationState;
   // Both must be reached synchronously from the toggle's click handler —
   // see the gesture note in orientation.js.
@@ -51,11 +53,13 @@ export interface SkyCompass {
 }
 
 export function createSkyCompass({
+  locale,
   orientation,
   onRequest,
   onStop,
   announce,
 }: SkyCompassOptions): SkyCompass {
+  const { compass: copy, compassPoint } = locale.ui;
   let available = false;
   let smoothAzimuth: number | null = null;
   let smoothAltitude = 0;
@@ -77,7 +81,7 @@ export function createSkyCompass({
       <div class="sky-compass-marker">🌕</div>
     </div>
     <div class="sky-compass-hint"></div>
-    <div class="sky-compass-caveat">Hold the phone up like a camera · ±10°</div>
+    <div class="sky-compass-caveat">${copy.hold} · ±10°</div>
   `;
   const ring = panel.querySelector<HTMLElement>(".sky-compass-ring")!;
   const marker = panel.querySelector<HTMLElement>(".sky-compass-marker")!;
@@ -87,7 +91,7 @@ export function createSkyCompass({
   button.addEventListener("click", () => {
     if (orientation.active) {
       onStop();
-      announce?.("Compass off.");
+      announce?.(copy.off);
     } else {
       smoothAzimuth = null;
       wasAligned = false;
@@ -100,11 +104,11 @@ export function createSkyCompass({
     // Pending outranks active: between tapping and answering the browser's
     // motion prompt the compass is switched on but has nothing to show, and
     // "Hide compass" on a disabled button reads as a bug.
-    if (orientation.status === "pending") return [null, "Starting compass…"];
-    if (orientation.active) return [null, "Hide compass"];
-    if (orientation.status === "denied") return ["compass", "Motion access blocked"];
-    if (orientation.status === "insecure") return ["compass", "Needs a secure connection"];
-    return ["compass", "Point me at the Moon"];
+    if (orientation.status === "pending") return [null, copy.starting];
+    if (orientation.active) return [null, copy.hide];
+    if (orientation.status === "denied") return ["compass", copy.blocked];
+    if (orientation.status === "insecure") return ["compass", copy.insecure];
+    return ["compass", copy.point];
   }
 
   function syncStatus() {
@@ -141,8 +145,8 @@ export function createSkyCompass({
     const direction = orientation.direction;
     if (!direction || !target) {
       if (direction) hint.textContent = "";
-      else if (orientation.awaitingNorth) hint.textContent = "Lower the phone for a moment to find north";
-      else hint.textContent = "Waving the phone in a figure-8 helps it calibrate";
+      else if (orientation.awaitingNorth) hint.textContent = copy.findNorth;
+      else hint.textContent = copy.calibrate;
       smoothAzimuth = null;
       return;
     }
@@ -196,13 +200,13 @@ export function createSkyCompass({
     const aligned = separation <= ALIGNED_DEGREES;
     ring.classList.toggle("is-aligned", aligned);
 
-    const turn = `${Math.abs(rightOfCentre).toFixed(0)}° ${rightOfCentre >= 0 ? "right" : "left"}`;
+    const turn = `${Math.abs(rightOfCentre).toFixed(0)}° ${rightOfCentre >= 0 ? copy.right : copy.left}`;
     if (bearingOnly) {
-      hint.textContent = aligned ? "That way · below the horizon" : `${turn} · below the horizon`;
+      hint.textContent = `${aligned ? copy.thatWay : turn} · ${copy.belowHorizon}`;
     } else if (aligned) {
-      hint.textContent = "The Moon is right there";
+      hint.textContent = copy.aligned;
     } else {
-      const tilt = `${Math.abs(aboveCentre).toFixed(0)}° ${aboveCentre >= 0 ? "up" : "down"}`;
+      const tilt = `${Math.abs(aboveCentre).toFixed(0)}° ${aboveCentre >= 0 ? copy.up : copy.down}`;
       hint.textContent = `${turn} · ${tilt}`;
     }
 
@@ -211,13 +215,13 @@ export function createSkyCompass({
     if (aligned !== wasAligned) {
       wasAligned = aligned;
       if (aligned) {
-        announce?.(bearingOnly ? "Facing the Moon, below the horizon." : "Pointing at the Moon.");
+        announce?.(bearingOnly ? copy.announceAlignedBelow : copy.announceAligned);
       } else {
-        const where = azimuthToCompass(target.azimuth);
+        const where = compassPoint(azimuthToCompass(target.azimuth));
         announce?.(
           bearingOnly
-            ? `Moon is ${where}, ${Math.abs(target.altitude).toFixed(0)} degrees below the horizon.`
-            : `Moon is ${where}, ${target.altitude.toFixed(0)} degrees up.`
+            ? copy.announceBelow(where, Math.abs(target.altitude).toFixed(0))
+            : copy.announceAbove(where, target.altitude.toFixed(0))
         );
       }
     }

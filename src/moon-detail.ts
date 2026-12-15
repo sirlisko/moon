@@ -17,6 +17,9 @@ import { locationBlockedMessage } from "./location.js";
 import { createSkyCompass } from "./sky-compass.js";
 import type { SkyCompass } from "./sky-compass.js";
 import type { OrientationState } from "./orientation.js";
+import { browserLang } from "./locales/browser-lang.js";
+import type { Locale } from "./locales/index.js";
+import { capitalize } from "./locales/text.js";
 import type { LocationState, MoonOrigin, ViewInstance } from "./types.js";
 
 const BASE_ROTATION_Y = Math.PI * 1.54;
@@ -181,14 +184,6 @@ function getStarPatches(): THREE.BufferGeometry[] {
   return sharedStarPatches;
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
-const TIME_FORMAT = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-const PHASE_DAY_FORMAT = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
-
 // The time slider's resolution, in minutes. Transit times are rounded to it
 // too, so the thumb and the time shown always agree.
 const TIME_STEP = 5;
@@ -202,16 +197,8 @@ function calendarDaysBetween(a: Date, b: Date): number {
   return Math.round((dayB - dayA) / 86_400_000);
 }
 
-function describeNextPhase(from: Date, live: boolean): string {
-  const next = nextPrincipalPhase(from);
-  const name = next.kind === "full" ? "Full moon" : "New moon";
-  const days = calendarDaysBetween(from, next.time);
-  if (days === 0) return `${name} at ${TIME_FORMAT.format(next.time)}`;
-  if (days === 1 && live) return `${name} tomorrow`;
-  return `${name} in ${days} day${days === 1 ? "" : "s"} · ${PHASE_DAY_FORMAT.format(next.time)}`;
-}
-
 export interface MoonDetailViewOptions {
+  locale: Locale;
   date: Date | null;
   // Minutes after local midnight to show `date` at, as picked on the time
   // slider; null picks for the user (see momentFor). Ignored when live.
@@ -256,6 +243,7 @@ export interface MoonDetailViewOptions {
 // and views read location.coords/status fresh on every refresh() call, so
 // a later grant still takes effect via refreshLocation().
 export function createMoonDetailView({
+  locale,
   date,
   time = null,
   onTimeChange,
@@ -263,7 +251,7 @@ export function createMoonDetailView({
   live,
   onBack,
   from = null,
-  backLabel = "← Back",
+  backLabel = "",
   onRequestLocation,
   orientation,
   onRequestOrientation,
@@ -272,6 +260,21 @@ export function createMoonDetailView({
   getTopInset,
   getIconRow,
 }: MoonDetailViewOptions): ViewInstance {
+  const { ui } = locale;
+  const lang = browserLang(locale);
+  const dateFormat = new Intl.DateTimeFormat(lang, { year: "numeric", month: "long", day: "numeric" });
+  const timeFormat = new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit" });
+  const phaseDayFormat = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" });
+
+  function describeNextPhase(after: Date): string {
+    const next = nextPrincipalPhase(after);
+    const name = next.kind === "full" ? ui.fullMoon : ui.newMoon;
+    const days = calendarDaysBetween(after, next.time);
+    if (days === 0) return `${name} ${ui.at(timeFormat.format(next.time))}`;
+    if (days === 1 && live) return `${name} ${ui.tomorrow}`;
+    return `${name} ${ui.inDays(days)} · ${phaseDayFormat.format(next.time)}`;
+  }
+
   const scene = new THREE.Scene();
   // Far plane clears the star sphere (radius 800) even at maximum zoom-out;
   // near plane is well inside the closest the camera can get.
@@ -536,45 +539,44 @@ export function createMoonDetailView({
     const current = moonState;
     dirty = true;
 
-    const timeText = TIME_FORMAT.format(at);
+    const timeText = timeFormat.format(at);
     if (timeInput) {
       timeInput.value = String(at.getHours() * 60 + at.getMinutes());
-      timeInput.setAttribute("aria-valuetext", moment.highest ? `${timeText}, Moon at its highest` : timeText);
+      timeInput.setAttribute("aria-valuetext", moment.highest ? ui.timeAtHighest(timeText) : timeText);
     }
 
-    const phaseLine = `${getPhaseName(current.phase)} · ${current.illuminatedPercent}% illuminated`;
-    const lines = [phaseLine, describeNextPhase(at, live)];
+    const phaseLine = `${ui.phaseNames[getPhaseName(current.phase)]} · ${ui.illuminated(current.illuminatedPercent)}`;
+    const lines = [phaseLine, describeNextPhase(at)];
     // The line naming the time shown goes last, right above the slider that
     // sets it — the slider has no readout of its own.
-    const highest = moment.highest ? " · highest" : "";
+    const highest = moment.highest ? ` · ${ui.highest}` : "";
     if (current.horizon) {
       if (current.moonrise || current.moonset) {
         // ↑/↓ rather than "Moonrise"/"Moonset" — same info, far less width,
         // which matters a lot once this is stacked 3 lines deep on a phone.
-        const day = live ? "today" : "that day";
-        const rise = current.moonrise ? `↑ ${TIME_FORMAT.format(current.moonrise)}` : `no rise ${day}`;
-        const set = current.moonset ? `↓ ${TIME_FORMAT.format(current.moonset)}` : `no set ${day}`;
+        const rise = current.moonrise ? `↑ ${timeFormat.format(current.moonrise)}` : ui.noRise(live);
+        const set = current.moonset ? `↓ ${timeFormat.format(current.moonset)}` : ui.noSet(live);
         lines.push(`${rise} · ${set}`);
       }
       const alt = current.horizon.altitude;
-      const when = live ? "now" : `at ${timeText}${highest}`;
+      const when = live ? ui.now : `${ui.at(timeText)}${highest}`;
       lines.push(
         alt > 0
-          ? `${alt.toFixed(0)}° above ${azimuthToCompass(current.horizon.azimuth)} horizon ${when}`
-          : `below horizon ${when}`
+          ? ui.aboveHorizon(alt.toFixed(0), ui.compassPoint(azimuthToCompass(current.horizon.azimuth)), when)
+          : ui.belowHorizon(when)
       );
     } else {
-      if (location.status === "denied") lines.push(locationBlockedMessage());
-      else if (location.status === "unavailable") lines.push("Couldn't find your location");
-      else if (location.status === "unsupported") lines.push("Location not supported on this browser");
-      if (!live) lines.push(`At ${timeText}`);
+      if (location.status === "denied") lines.push(locationBlockedMessage(locale));
+      else if (location.status === "unavailable") lines.push(ui.location.notFound);
+      else if (location.status === "unsupported") lines.push(ui.location.unsupported);
+      if (!live) lines.push(capitalize(ui.at(timeText)));
     }
     // No date line here: the nav's date label already shows it.
     if (label) label.innerHTML = lines.join("<br>");
 
     // Live re-refreshes every 30s — only announce on an actual date change
     // (static views) or a fresh location grant, not every routine tick.
-    if (!live && announceDate) announce?.(`${DATE_FORMAT.format(date!)}. ${phaseLine}.`);
+    if (!live && announceDate) announce?.(`${dateFormat.format(date!)}. ${phaseLine}.`);
 
     if (locationButton) {
       // "denied" still offers a retry for after the user changes their
@@ -585,9 +587,9 @@ export function createMoonDetailView({
       if (needsButton) {
         locationButton.disabled = location.status === "pending";
         if (location.status === "pending") {
-          setIconLabel(locationButton, null, "Locating…");
+          setIconLabel(locationButton, null, ui.location.pending);
         } else {
-          setIconLabel(locationButton, "pin", location.status === "idle" ? "Use my location" : "Try again");
+          setIconLabel(locationButton, "pin", location.status === "idle" ? ui.location.use : ui.location.retry);
         }
       }
     }
@@ -615,6 +617,7 @@ export function createMoonDetailView({
 
       if (live && orientation) {
         compass = createSkyCompass({
+          locale,
           orientation,
           onRequest: () => onRequestOrientation?.(),
           onStop: () => onStopOrientation?.(),
@@ -636,7 +639,7 @@ export function createMoonDetailView({
         timeInput.min = "0";
         timeInput.max = String(24 * 60 - TIME_STEP);
         timeInput.step = String(TIME_STEP);
-        timeInput.setAttribute("aria-label", "Time of day");
+        timeInput.setAttribute("aria-label", ui.timeOfDay);
         timeControl.append(timeInput);
         hud.appendChild(timeControl);
         // The date hasn't changed, and the slider announces its own value.
@@ -661,7 +664,7 @@ export function createMoonDetailView({
 
       resetButton = document.createElement("button");
       resetButton.className = "reset-button";
-      resetButton.textContent = "Reset view";
+      resetButton.textContent = ui.resetView;
       resetButton.hidden = true;
       resetButton.addEventListener("click", () => {
         camera.position.copy(DEFAULT_CAMERA_POSITION);

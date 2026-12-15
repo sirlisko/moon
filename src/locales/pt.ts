@@ -1,5 +1,6 @@
 import { capitalize, joinList } from "./text.js";
 import type { Locale } from "./types.js";
+import { pt as ui } from "./ui/pt.js";
 
 // "em 1º e 31 de maio"
 const onDays = (days: number[], month: string) =>
@@ -25,6 +26,7 @@ export const pt: Locale = {
   datesLabel: "Datas e horários das fases",
   calendarsLabel: "Calendários lunares por ano",
   languagesLabel: "Idiomas",
+  ui,
   closeLabel: "Fechar",
   printStatus: {
     sending: "Enviando…",

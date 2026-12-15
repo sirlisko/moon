@@ -64,3 +64,15 @@ test.describe("in another time zone", () => {
     await expect(panel.locator(".dates-note")).toHaveText("Horas en tu zona horaria (Mexico City).");
   });
 });
+
+test("the app's controls and readouts follow the page's language", async ({ page }) => {
+  await page.goto("/calendario-lunare/2027/gennaio/");
+  await expect(page.locator('button[data-view="today"]')).toHaveText("Oggi");
+  await expect(page.locator("#share-button")).toHaveAttribute("title", "Copia il link a questa vista");
+
+  await page.locator("#bg").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".back-button")).toHaveText("← Torna a gennaio 2027");
+  await expect(page.locator(".moon-label")).toContainText("illuminata al");
+  await expect(page.locator("#grid-label")).toContainText("gen 2027");
+});

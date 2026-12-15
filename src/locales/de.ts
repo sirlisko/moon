@@ -1,5 +1,6 @@
 import { joinList } from "./text.js";
 import type { Locale } from "./types.js";
+import { de as ui } from "./ui/de.js";
 
 // "am 1. und 31. Mai"
 const onDays = (days: number[], month: string) => `am ${joinList("de", days.map((d) => `${d}.`))} ${month}`;
@@ -23,6 +24,7 @@ export const de: Locale = {
   datesLabel: "Mondphasen: Datum & Uhrzeit",
   calendarsLabel: "Mondkalender nach Jahr",
   languagesLabel: "Sprachen",
+  ui,
   closeLabel: "Schließen",
   printStatus: {
     sending: "Wird gesendet…",

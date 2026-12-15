@@ -1,5 +1,6 @@
 import { joinList } from "./text.js";
 import type { Locale } from "./types.js";
+import { en as ui } from "./ui/en.js";
 
 // "May 1 and May 31"
 const onDays = (days: number[], month: string) => joinList("en", days.map((d) => `${month} ${d}`));
@@ -23,6 +24,7 @@ export const en: Locale = {
   datesLabel: "Phase dates & times",
   calendarsLabel: "Moon calendars by year",
   languagesLabel: "Languages",
+  ui,
   closeLabel: "Close",
   printStatus: {
     sending: "Sending…",

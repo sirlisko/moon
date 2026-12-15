@@ -1,5 +1,6 @@
 import { capitalize, joinList } from "./text.js";
 import type { Locale } from "./types.js";
+import { it as ui } from "./ui/it.js";
 
 // "il 1° e il 31 maggio", "l'8 maggio"
 const day = (d: number) => (d === 1 ? "il 1°" : d === 8 || d === 11 ? `l'${d}` : `il ${d}`);
@@ -25,6 +26,7 @@ export const it: Locale = {
   datesLabel: "Date delle fasi lunari",
   calendarsLabel: "Calendari lunari per anno",
   languagesLabel: "Lingue",
+  ui,
   closeLabel: "Chiudi",
   printStatus: {
     sending: "Invio in corso…",
