@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { renderDatesContent } from "../../src/dates-content.js";
 import { DEFAULT_LOCALE, LOCALES, gridPageCopy, type Locale } from "../../src/locales/index.js";
-import { FIRST_PAGE_YEAR, LAST_PAGE_YEAR, gridPath, routeKey, type GridRoute } from "../../src/routes.js";
+import { FIRST_PAGE_YEAR, LAST_PAGE_YEAR, gridPath, hasPage, parsePath, routeKey, type GridRoute } from "../../src/routes.js";
 import { dialogCopy } from "./dialogs/index.js";
 import { ORIGIN, renderPage, type PageSpec } from "./html.js";
 import { renderSiteLinks } from "./site-links.js";
@@ -42,6 +42,16 @@ function gridPage(locale: Locale, route: GridRoute): PageSpec {
   };
 }
 
+function notFoundPage(locale: Locale): PageSpec {
+  return { ...homePage(locale), noindex: true };
+}
+
+function pageAt(pathname: string): PageSpec {
+  const { locale, grid } = parsePath(pathname);
+  if (!grid) return homePage(locale);
+  return hasPage(grid.year) ? gridPage(locale, grid) : notFoundPage(locale);
+}
+
 function sitemap(paths: string[]): string {
   const urls = paths.map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
@@ -54,13 +64,23 @@ function sitemap(paths: string[]): string {
 // the path itself, so an out-of-range year still opens.
 export function staticPages(): Plugin {
   let outDir = "dist";
+  let building = false;
   return {
     name: "static-pages",
-    apply: "build",
     configResolved(config) {
       outDir = join(config.root, config.build.outDir);
+      building = config.command === "build";
+    },
+    // The dev server has no prerendered files, so it renders each page as asked.
+    transformIndexHtml: {
+      order: "pre",
+      handler(html, { server, originalUrl }) {
+        if (!server) return html;
+        return renderPage(html, pageAt(new URL(originalUrl ?? "/", ORIGIN).pathname));
+      },
     },
     closeBundle() {
+      if (!building) return;
       const template = readFileSync(join(outDir, "index.html"), "utf8");
       const pages = LOCALES.flatMap((locale) => [
         homePage(locale),
@@ -71,7 +91,7 @@ export function staticPages(): Plugin {
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, renderPage(template, page));
       }
-      writeFileSync(join(outDir, "404.html"), renderPage(template, { ...homePage(DEFAULT_LOCALE), noindex: true }));
+      writeFileSync(join(outDir, "404.html"), renderPage(template, notFoundPage(DEFAULT_LOCALE)));
       writeFileSync(join(outDir, "sitemap.xml"), sitemap(pages.map((p) => p.path)));
       this.info?.(`static-pages: wrote ${pages.length} pages`);
     },

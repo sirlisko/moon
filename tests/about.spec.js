@@ -27,3 +27,10 @@ test("Ko-fi link in About opens the tip page and tracks the click", async ({ pag
   const events = await page.evaluate(() => window.__events.map((e) => e.name));
   expect(events).toContain("tip-click");
 });
+
+test("About is in the page's language", async ({ page }) => {
+  await page.goto("/calendario-lunare/2027/gennaio/");
+  await page.click("#about-button");
+  await expect(page.locator("#about-card h2")).toHaveText("Informazioni su questa Luna");
+  await expect(page.locator("#site-links")).toContainText("Calendari lunari per anno");
+});
