@@ -19,7 +19,6 @@ export interface ChromeButtons {
   ringsButton: HTMLButtonElement;
   calendarModeButton: HTMLButtonElement;
   datesButton: HTMLButtonElement;
-  printButton: HTMLButtonElement;
   layoutChromeButtons: () => void;
   getTopInset: () => number;
   getIconRow: () => DOMRect | null;
@@ -272,7 +271,6 @@ export function createChromeButtons({
     ringsButton,
     calendarModeButton,
     datesButton,
-    printButton,
     layoutChromeButtons,
     getTopInset,
     getIconRow,

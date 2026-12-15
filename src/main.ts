@@ -330,8 +330,10 @@ const chrome = createChromeButtons({
     setView(state.view);
   },
   onPrintInterest: () => {
-    track("print-interest", { view: state.view, year: state.year });
-    printSignup.open({ view: state.view, year: state.year });
+    // state.year is the last calendar browsed, which Today may not be in.
+    const year = state.view === "today" ? new Date().getFullYear() : state.year;
+    track("print-interest", { view: state.view, year });
+    printSignup.open({ view: state.view, year });
   },
 });
 
@@ -381,7 +383,6 @@ function setView(kind: AppView) {
   // Calendar/line only means anything for a single month — year view
   // always uses the strip layout regardless of the stored preference.
   chrome.calendarModeButton.hidden = kind !== "month";
-  chrome.printButton.hidden = kind === "today";
   chrome.datesButton.hidden = kind !== "month" && kind !== "year";
 
   if (kind === "today") {

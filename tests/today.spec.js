@@ -12,3 +12,12 @@ test("Today view loads live with a phase label and no errors", async ({ page }) 
   await expect(page.locator('button[data-view="today"]')).toHaveClass(/active/);
   expect(errors).toEqual([]);
 });
+
+test("prints are offered for tonight's Moon, under the current year", async ({ page }) => {
+  await page.goto("/?view=year&year=2030");
+  await page.click('button[data-view="today"]');
+  await page.click("#print-button");
+  await expect(page.locator("#print-dialog")).toBeVisible();
+  await expect(page.locator('#print-form input[name="view"]')).toHaveValue("today");
+  await expect(page.locator('#print-form input[name="year"]')).toHaveValue(String(new Date().getFullYear()));
+});

@@ -50,6 +50,4 @@ test("Print button opens an email signup and tracks interest without the address
 
   await page.keyboard.press("Escape");
   await expect(page.locator("#print-dialog")).toBeHidden();
-  await page.click('button[data-view="today"]');
-  await expect(page.locator("#print-button")).toBeHidden();
 });
