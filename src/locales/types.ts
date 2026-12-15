@@ -33,6 +33,8 @@ export interface Locale {
   phaseTime(date: string, time: string): string;
   monthYear(month: string, year: number): string;
   datesLabel: string;
+  calendarsLabel: string;
+  languagesLabel: string;
   closeLabel: string;
   // Written in this locale's own language: offered to visitors whose browser
   // prefers it while they are on another locale's page.

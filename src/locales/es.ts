@@ -22,6 +22,8 @@ export const es: Locale = {
   phaseTime: (date, time) => `${date.replace(",", "")}, ${time} h`,
   monthYear: (m, y) => `${m} de ${y}`,
   datesLabel: "Fechas de las fases",
+  calendarsLabel: "Calendarios lunares por año",
+  languagesLabel: "Idiomas",
   closeLabel: "Cerrar",
   availableIn: "Disponible en español",
   fullOn: (days, m) => `luna llena ${onDays(days, m)}`,

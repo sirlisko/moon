@@ -21,6 +21,8 @@ export const de: Locale = {
   phaseTime: (date, time) => `${date} um ${time} Uhr`,
   monthYear: (m, y) => `${m} ${y}`,
   datesLabel: "Mondphasen: Datum & Uhrzeit",
+  calendarsLabel: "Mondkalender nach Jahr",
+  languagesLabel: "Sprachen",
   closeLabel: "Schließen",
   availableIn: "Auch auf Deutsch",
   fullOn: (days, m) => `Vollmond ${onDays(days, m)}`,

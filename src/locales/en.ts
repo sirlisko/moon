@@ -21,6 +21,8 @@ export const en: Locale = {
   phaseTime: (date, time) => `${date}, ${time}`,
   monthYear: (m, y) => `${m} ${y}`,
   datesLabel: "Phase dates & times",
+  calendarsLabel: "Moon calendars by year",
+  languagesLabel: "Languages",
   closeLabel: "Close",
   availableIn: "Also in English",
   fullOn: (days, m) => `full moon on ${onDays(days, m)}`,

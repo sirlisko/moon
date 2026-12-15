@@ -23,6 +23,8 @@ export const it: Locale = {
   phaseTime: (date, time) => `${date} alle ${time}`,
   monthYear: (m, y) => `${m} ${y}`,
   datesLabel: "Date delle fasi lunari",
+  calendarsLabel: "Calendari lunari per anno",
+  languagesLabel: "Lingue",
   closeLabel: "Chiudi",
   availableIn: "Disponibile in italiano",
   fullOn: (days, m) => `luna piena ${onDays(days, m)}`,

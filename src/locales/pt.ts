@@ -23,6 +23,8 @@ export const pt: Locale = {
   phaseTime: (date, time) => `${date} às ${time}`,
   monthYear: (m, y) => `${m} de ${y}`,
   datesLabel: "Datas e horários das fases",
+  calendarsLabel: "Calendários lunares por ano",
+  languagesLabel: "Idiomas",
   closeLabel: "Fechar",
   availableIn: "Disponível em português",
   fullOn: (days, m) => `lua cheia ${onDays(days, m)}`,

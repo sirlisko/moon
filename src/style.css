@@ -754,6 +754,11 @@ body.no-webgl #page-intro h1 {
 #about-card a {
   color: #ffb020;
 }
+#about-card .site-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
 #about-close,
 #print-close {
   position: absolute;

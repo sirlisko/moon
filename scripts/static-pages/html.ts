@@ -16,6 +16,7 @@ export interface PageSpec {
   // Every language's version of this page, this one included.
   alternates: Alternate[];
   datesContent?: { key: string; html: string };
+  siteLinks: string;
   noindex?: boolean;
 }
 
@@ -65,6 +66,7 @@ export function renderPage(template: string, page: PageSpec): string {
     /<div id="page-intro">[\s\S]*?<\/div>/,
     `<div id="page-intro">\n    <h1>${escapeHtml(heading)}</h1>\n    <p>${escapeHtml(intro)}</p>\n  </div>`
   );
+  html = replaceOnce(html, /<div id="site-links"><\/div>/, `<div id="site-links">${page.siteLinks}</div>`);
   if (page.datesContent) {
     const { key, html: content } = page.datesContent;
     html = replaceOnce(html, /<div id="dates-content"><\/div>/, `<div id="dates-content" data-route="${key}">${content}</div>`);
