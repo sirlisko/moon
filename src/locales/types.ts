@@ -36,6 +36,7 @@ export interface Locale {
   calendarsLabel: string;
   languagesLabel: string;
   closeLabel: string;
+  printStatus: { sending: string; sent: string; failed: string };
   // Written in this locale's own language: offered to visitors whose browser
   // prefers it while they are on another locale's page.
   availableIn: string;

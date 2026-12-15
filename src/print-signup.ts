@@ -1,5 +1,6 @@
 import { icon } from "./icons.js";
 import { track } from "./analytics.js";
+import type { Locale } from "./locales/index.js";
 import type { AppView } from "./types.js";
 
 export interface PrintContext {
@@ -28,7 +29,7 @@ async function submit(form: HTMLFormElement): Promise<boolean> {
   }
 }
 
-export function createPrintSignup(): PrintSignup {
+export function createPrintSignup(locale: Locale): PrintSignup {
   const dialog = document.querySelector<HTMLDialogElement>("#print-dialog")!;
   const form = dialog.querySelector<HTMLFormElement>("#print-form")!;
   const status = dialog.querySelector<HTMLElement>("#print-status")!;
@@ -37,6 +38,7 @@ export function createPrintSignup(): PrintSignup {
   const yearInput = form.querySelector<HTMLInputElement>('input[name="year"]')!;
   const closeButton = dialog.querySelector<HTMLButtonElement>("#print-close")!;
   closeButton.innerHTML = icon("close");
+  closeButton.setAttribute("aria-label", locale.closeLabel);
 
   let context: PrintContext | null = null;
 
@@ -50,16 +52,16 @@ export function createPrintSignup(): PrintSignup {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     submitButton.disabled = true;
-    status.textContent = "Sending…";
+    status.textContent = locale.printStatus.sending;
     const sent = await submit(form);
     submitButton.disabled = false;
     if (sent) {
       // Never the address itself: analytics only learns that a signup happened.
       if (context) track("print-signup", { view: context.view, year: context.year });
       form.hidden = true;
-      status.textContent = "Thanks, you're on the list.";
+      status.textContent = locale.printStatus.sent;
     } else {
-      status.textContent = "Couldn't send that. Please try again.";
+      status.textContent = locale.printStatus.failed;
     }
   });
 

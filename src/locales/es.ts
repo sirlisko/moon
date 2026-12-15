@@ -25,6 +25,11 @@ export const es: Locale = {
   calendarsLabel: "Calendarios lunares por año",
   languagesLabel: "Idiomas",
   closeLabel: "Cerrar",
+  printStatus: {
+    sending: "Enviando…",
+    sent: "Gracias, ya estás en la lista.",
+    failed: "No se ha podido enviar. Inténtalo de nuevo.",
+  },
   availableIn: "Disponible en español",
   fullOn: (days, m) => `luna llena ${onDays(days, m)}`,
   blueMoon: "(luna azul)",

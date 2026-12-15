@@ -313,9 +313,10 @@ function goToDetail(date: Date, origin: MoonOrigin | null = null, time: number |
   setView("detail");
 }
 
-const printSignup = createPrintSignup();
+const printSignup = createPrintSignup(locale);
 
 const chrome = createChromeButtons({
+  locale,
   nav,
   announce,
   onToggleRings: (visible) => {

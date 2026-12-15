@@ -1,4 +1,5 @@
 import { escapeHtml } from "../../src/dates-content.js";
+import type { DialogCopy } from "./dialogs/index.js";
 import type { PageCopy } from "../../src/locales/index.js";
 
 export const ORIGIN = "https://moon.sirlisko.com";
@@ -17,6 +18,8 @@ export interface PageSpec {
   alternates: Alternate[];
   datesContent?: { key: string; html: string };
   siteLinks: string;
+  // Absent in English, which index.html already holds.
+  dialogs?: DialogCopy;
   noindex?: boolean;
 }
 
@@ -35,6 +38,14 @@ function setMeta(html: string, attr: "name" | "property", key: string, value: st
     new RegExp(`<meta ${attr}="${key}" content="[^"]*" />`),
     `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`
   );
+}
+
+export function translateDialogs(html: string, copy: DialogCopy): string {
+  return Object.entries(copy).reduce((page, [slot, text]) => {
+    const element = new RegExp(`(<(\\w+)[^>]* data-i18n="${slot}"[^>]*>)[\\s\\S]*?(</\\2>)`);
+    const [, open, , close] = page.match(element) ?? [];
+    return replaceOnce(page, element, `${open}${escapeHtml(text)}${close}`);
+  }, html);
 }
 
 export function renderPage(template: string, page: PageSpec): string {
@@ -67,6 +78,7 @@ export function renderPage(template: string, page: PageSpec): string {
     `<div id="page-intro">\n    <h1>${escapeHtml(heading)}</h1>\n    <p>${escapeHtml(intro)}</p>\n  </div>`
   );
   html = replaceOnce(html, /<div id="site-links"><\/div>/, `<div id="site-links">${page.siteLinks}</div>`);
+  if (page.dialogs) html = translateDialogs(html, page.dialogs);
   if (page.datesContent) {
     const { key, html: content } = page.datesContent;
     html = replaceOnce(html, /<div id="dates-content"><\/div>/, `<div id="dates-content" data-route="${key}">${content}</div>`);

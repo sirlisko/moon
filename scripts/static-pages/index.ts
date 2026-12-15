@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 import { renderDatesContent } from "../../src/dates-content.js";
 import { DEFAULT_LOCALE, LOCALES, gridPageCopy, type Locale } from "../../src/locales/index.js";
 import { FIRST_PAGE_YEAR, LAST_PAGE_YEAR, gridPath, routeKey, type GridRoute } from "../../src/routes.js";
+import { dialogCopy } from "./dialogs/index.js";
 import { ORIGIN, renderPage, type PageSpec } from "./html.js";
 import { renderSiteLinks } from "./site-links.js";
 
@@ -22,6 +23,7 @@ function homePage(locale: Locale): PageSpec {
     lang: locale.lang,
     ogLocale: locale.ogLocale,
     siteLinks: renderSiteLinks(locale),
+    dialogs: dialogCopy(locale.code),
     copy: locale.home,
     alternates: LOCALES.map((l) => ({ lang: l.lang, path: l.homePath })),
   };
@@ -33,6 +35,7 @@ function gridPage(locale: Locale, route: GridRoute): PageSpec {
     lang: locale.lang,
     ogLocale: locale.ogLocale,
     siteLinks: renderSiteLinks(locale),
+    dialogs: dialogCopy(locale.code),
     copy: gridPageCopy(locale, route.year, route.month0),
     alternates: LOCALES.map((l) => ({ lang: l.lang, path: gridPath(l, route) })),
     datesContent: { key: routeKey(route), html: renderDatesContent(locale, route) },

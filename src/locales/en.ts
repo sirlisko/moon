@@ -24,6 +24,11 @@ export const en: Locale = {
   calendarsLabel: "Moon calendars by year",
   languagesLabel: "Languages",
   closeLabel: "Close",
+  printStatus: {
+    sending: "Sending…",
+    sent: "Thanks, you're on the list.",
+    failed: "Couldn't send that. Please try again.",
+  },
   availableIn: "Also in English",
   fullOn: (days, m) => `full moon on ${onDays(days, m)}`,
   blueMoon: "(a blue moon)",

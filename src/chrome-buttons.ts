@@ -1,11 +1,13 @@
 import { icon } from "./icons.js";
 import { track } from "./analytics.js";
+import type { Locale } from "./locales/index.js";
 import type { IconName } from "./icons.js";
 
 const RINGS_STORAGE_KEY = "moon:showRings"; // off by default — a cleaner-looking grid — remembered across visits
 const CALENDAR_STORAGE_KEY = "moon:calendarMode"; // on by default — remembered across visits, opt-out via the toggle
 
 export interface ChromeButtonsOptions {
+  locale: Locale;
   nav: HTMLElement;
   announce?: (text: string) => void;
   onToggleRings?: (visible: boolean) => void;
@@ -41,6 +43,7 @@ function writeSetting(key: string, value: string): void {
 }
 
 export function createChromeButtons({
+  locale,
   nav,
   announce,
   onToggleRings,
@@ -78,8 +81,9 @@ export function createChromeButtons({
   aboutButton.id = "about-button";
   aboutButton.className = "icon-button";
   aboutButton.innerHTML = icon("info");
-  aboutButton.title = "About this app";
-  aboutButton.setAttribute("aria-label", "About this app");
+  const aboutLabel = document.querySelector("#about-title")!.textContent!;
+  aboutButton.title = aboutLabel;
+  aboutButton.setAttribute("aria-label", aboutLabel);
   chromeButtons.appendChild(aboutButton);
 
   // Hint text describes what clicking will *do* (show vs. hide), not just
@@ -217,6 +221,7 @@ export function createChromeButtons({
   const aboutCard = aboutOverlay.querySelector<HTMLElement>("#about-card")!;
   const aboutCloseButton = aboutOverlay.querySelector<HTMLElement>("#about-close")!;
   aboutCloseButton.innerHTML = icon("close");
+  aboutCloseButton.setAttribute("aria-label", locale.closeLabel);
   aboutCard.querySelector("#tip-link")!.addEventListener("click", () => track("tip-click"));
 
   let focusBeforeAbout: HTMLElement | null = null;

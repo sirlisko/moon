@@ -1,0 +1,28 @@
+import type { DialogCopy } from "./types.js";
+
+export const fr: DialogCopy = {
+  aboutTitle: "À propos de cette Lune",
+  aboutIntro: "Un modèle 3D de la Lune en temps réel, avec sa phase et sa position réelles vues de chez vous. Avec, en plus, un calendrier indiquant la phase de la Lune chaque jour, comme un calendrier lunaire imprimé.",
+  madeBy: "Réalisé par",
+  enjoying: "Ça vous plaît\u00a0?",
+  tip: "Offrez-moi un café sur Ko-fi",
+  howItWorks: "Comment ça marche",
+  howPhase: "La phase, la luminosité et le léger balancement de la Lune (appelé libration) proviennent de vraies données astronomiques, pas d'une estimation approximative.",
+  howLocation: "Si vous partagez votre position, la Lune s'incline aussi comme vous la verriez vraiment dans le ciel, et l'application indique sa hauteur et la direction où regarder.",
+  howCalendar: "Chaque jour du calendrier repose sur les mêmes calculs, effectués pour midi. Cliquez sur un jour pour le voir de près.",
+  howCompass: "Sur téléphone, «\u00a0Point me at the Moon\u00a0» utilise la boussole intégrée pour montrer de quel côté vous tourner et à quelle hauteur regarder. Les boussoles des téléphones indiquent le nord magnétique et ne sont précises qu'à une dizaine de degrés près\u00a0: considérez-le comme une indication, pas comme une visée exacte.",
+  howPrivacy: "Votre position reste dans votre navigateur. Elle n'est jamais envoyée nulle part.",
+  howPrints: "Si vous demandez à être informé des tirages, votre e-mail est conservé par Netlify Forms et sert uniquement à vous prévenir lorsqu'ils seront disponibles.",
+  credits: "Crédits",
+  moonImages: "Images de la Lune\u00a0:",
+  moonData: "Données de couleur et d'altitude du Lunar Reconnaissance Orbiter de la NASA.",
+  astronomyMath: "Calculs astronomiques\u00a0:",
+  astronomyAuthor: "de Don Cross",
+  rendering: "Rendu 3D\u00a0:",
+  printTitle: "Tirages de la Lune",
+  printIntro: "Les affiches de la Lune ne sont pas encore disponibles. Laissez votre e-mail et vous recevrez un seul message lorsqu'elles le seront.",
+  printHoneypot: "Laissez ce champ vide",
+  printEmail: "E-mail",
+  printSubmit: "Me prévenir",
+  printNote: "Utilisé uniquement pour cela. Ni publicité ni spam.",
+};

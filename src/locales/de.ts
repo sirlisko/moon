@@ -24,6 +24,11 @@ export const de: Locale = {
   calendarsLabel: "Mondkalender nach Jahr",
   languagesLabel: "Sprachen",
   closeLabel: "Schließen",
+  printStatus: {
+    sending: "Wird gesendet…",
+    sent: "Danke, du stehst auf der Liste.",
+    failed: "Das konnte nicht gesendet werden. Bitte versuche es noch einmal.",
+  },
   availableIn: "Auch auf Deutsch",
   fullOn: (days, m) => `Vollmond ${onDays(days, m)}`,
   blueMoon: "(Blue Moon)",

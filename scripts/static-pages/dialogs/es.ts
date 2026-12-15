@@ -1,0 +1,28 @@
+import type { DialogCopy } from "./types.js";
+
+export const es: DialogCopy = {
+  aboutTitle: "Acerca de esta Luna",
+  aboutIntro: "Un modelo 3D de la Luna en tiempo real, con su fase y posición reales vistas desde tu ubicación. Además, un calendario con la fase lunar de cada día, como un calendario lunar impreso.",
+  madeBy: "Creado por",
+  enjoying: "¿Te gusta?",
+  tip: "Invítame a un café en Ko-fi",
+  howItWorks: "Cómo funciona",
+  howPhase: "La fase, el brillo y el ligero balanceo de la Luna (llamado libración) provienen de datos astronómicos reales, no de una estimación aproximada.",
+  howLocation: "Si compartes tu ubicación, la Luna también se inclina como la verías de verdad al mirar al cielo, y la aplicación muestra a qué altura está y hacia dónde mirar.",
+  howCalendar: "Cada día del calendario usa los mismos cálculos, hechos para el mediodía. Haz clic en un día para verlo de cerca.",
+  howCompass: "En el móvil, «Point me at the Moon» usa la brújula integrada para mostrar hacia dónde girarte y cuánto mirar hacia arriba. Las brújulas de los móviles indican el norte magnético y tienen una precisión de unos diez grados: tómalo como una orientación, no como una medida exacta.",
+  howPrivacy: "Tu ubicación se queda en tu navegador. Nunca se envía a ningún sitio.",
+  howPrints: "Si pides información sobre las láminas, tu correo se guarda en Netlify Forms y se usa solo para avisarte cuando estén disponibles.",
+  credits: "Créditos",
+  moonImages: "Imágenes de la Luna:",
+  moonData: "Datos de color y altura del Lunar Reconnaissance Orbiter de la NASA.",
+  astronomyMath: "Cálculos astronómicos:",
+  astronomyAuthor: "de Don Cross",
+  rendering: "Renderizado 3D:",
+  printTitle: "Láminas de la Luna",
+  printIntro: "Los pósteres de la Luna aún no están disponibles. Deja tu correo y recibirás un único mensaje cuando lo estén.",
+  printHoneypot: "Deja este campo vacío",
+  printEmail: "Correo electrónico",
+  printSubmit: "Avísame",
+  printNote: "Solo se usa para esto. Sin publicidad ni spam.",
+};
