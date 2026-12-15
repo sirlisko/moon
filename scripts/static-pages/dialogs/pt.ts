@@ -1,0 +1,28 @@
+import type { DialogCopy } from "./types.js";
+
+export const pt: DialogCopy = {
+  aboutTitle: "Sobre esta Lua",
+  aboutIntro: "Um modelo 3D da Lua em tempo real, com a fase e a posição reais vistas de onde você está. E também um calendário com a fase da Lua de cada dia, como um calendário lunar impresso.",
+  madeBy: "Feito por",
+  enjoying: "Gostou?",
+  tip: "Me pague um café no Ko-fi",
+  howItWorks: "Como funciona",
+  howPhase: "A fase, o brilho e a leve oscilação da Lua (chamada libração) vêm de dados astronômicos reais, não de uma estimativa aproximada.",
+  howLocation: "Se você compartilhar sua localização, a Lua também se inclina como você a veria de verdade no céu, e o app mostra a que altura ela está e para onde olhar.",
+  howCalendar: "Cada dia do calendário usa os mesmos cálculos, feitos para o meio-dia. Clique em um dia para vê-lo de perto.",
+  howCompass: "No celular, “Aponte-me para a Lua” usa a bússola integrada para mostrar para que lado virar e quanto olhar para cima. As bússolas dos celulares indicam o norte magnético e têm precisão de cerca de dez graus: use como uma orientação aproximada, não como uma mira exata.",
+  howPrivacy: "Sua localização fica no seu navegador. Ela nunca é enviada a lugar nenhum.",
+  howPrints: "Se você pedir para receber novidades sobre os pôsteres, seu e-mail fica armazenado no Netlify Forms e é usado apenas para avisar quando estiverem disponíveis.",
+  credits: "Créditos",
+  moonImages: "Imagens da Lua:",
+  moonData: "Dados de cor e altitude do Lunar Reconnaissance Orbiter da NASA.",
+  astronomyMath: "Cálculos astronômicos:",
+  astronomyAuthor: "de Don Cross",
+  rendering: "Renderização 3D:",
+  printTitle: "Pôsteres da Lua",
+  printIntro: "Os pôsteres impressos da Lua ainda não estão disponíveis. Deixe seu e-mail e você receberá uma única mensagem quando estiverem.",
+  printHoneypot: "Deixe este campo vazio",
+  printEmail: "E-mail",
+  printSubmit: "Me avise",
+  printNote: "Usado apenas para isso. Sem marketing nem spam.",
+};

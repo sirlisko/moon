@@ -1,7 +1,10 @@
 import * as THREE from "three";
-import { computeMoonVisual, daysInMonth, localNoon, getPhaseName, MONTH_NAMES } from "./astronomy.js";
+import { computeMoonVisual, daysInMonth, localNoon, getPhaseName } from "./astronomy.js";
 import { getColorMap } from "./textures.js";
 import { createMoonCellMaterial } from "./moon-shader.js";
+import { browserLang } from "./locales/browser-lang.js";
+import { monthName, shortMonthName, weekdayNames, type Locale } from "./locales/index.js";
+import { capitalize } from "./locales/text.js";
 import type { GridPan, MoonOrigin, ViewInstance } from "./types.js";
 
 const SPACING = 2.4;
@@ -20,7 +23,6 @@ const TRANSPOSED_HEADER_Y = -TOP_GUTTER * 0.55;
 // Calendar mode has no row labels (weeks aren't named) — just a small
 // symmetric margin either side of the 7-day-wide grid.
 const CAL_LEFT_GUTTER = 0.4;
-const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 // Calendar mode's per-cell day number sits smaller and in the corner, clear
 // of the sphere — a fraction of the header labels' normal world-space size.
 const CAL_DAY_NUMBER_SCALE = 0.5;
@@ -57,8 +59,6 @@ const TODAY_COLOR = 0xffb020;
 // Calendar mode is width-bound (7 fixed columns), so the grid can't grow to
 // fill a phone screen; the cells grow inside the same pitch instead.
 const CAL_CELL_SCALE = 1.15;
-
-const DATE_FORMAT = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "long", day: "numeric" });
 
 interface CellRef {
   day: number;
@@ -235,6 +235,7 @@ function distToFull(phase: number): number {
 }
 
 export interface MoonGridViewOptions {
+  locale: Locale;
   year: number;
   months: number[];
   // `origin` is where the selected cell sits on screen right now, so the
@@ -265,6 +266,7 @@ export interface MoonGridViewOptions {
 // vertically and months become columns — since scrolling vertically is the
 // natural mobile gesture, vs. the horizontal "poster" layout on desktop.
 export function createMoonGridView({
+  locale,
   year,
   months,
   onSelectDate,
@@ -275,6 +277,8 @@ export function createMoonGridView({
   initialPan = null,
   print = false,
 }: MoonGridViewOptions): ViewInstance {
+  const { ui } = locale;
+  const dateFormat = new Intl.DateTimeFormat(browserLang(locale), { year: "numeric", month: "long", day: "numeric" });
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   camera.position.z = 10;
@@ -320,8 +324,8 @@ export function createMoonGridView({
 
   months.forEach((month0, row) => {
     if (!isCalendar) {
-      const label = createTextSprite(MONTH_NAMES[month0]!, { fontPx: 56 });
-      const short = createTextTexture(MONTH_NAMES[month0]!.slice(0, 3), 56);
+      const label = createTextSprite(capitalize(monthName(locale, month0)), { fontPx: 56 });
+      const short = createTextTexture(shortMonthName(locale, month0), 56);
       scene.add(label);
       monthLabels.push({
         sprite: label,
@@ -351,7 +355,7 @@ export function createMoonGridView({
       mesh.userData.date = date;
       mesh.userData.day = day;
       mesh.userData.row = row;
-      mesh.userData.phaseName = getPhaseName(visual.phase);
+      mesh.userData.phaseName = ui.phaseNames[getPhaseName(visual.phase)];
       mesh.userData.illuminatedPercent = visual.illuminatedPercent;
       mesh.userData.isNewMoon = isNewMoon;
       mesh.userData.isFullMoon = isFullMoon;
@@ -375,7 +379,7 @@ export function createMoonGridView({
   });
 
   if (isCalendar) {
-    WEEKDAY_NAMES.forEach((name, col) => {
+    weekdayNames(locale).forEach((name, col) => {
       const label = createTextSprite(name, { fontPx: 40 });
       scene.add(label);
       weekdayLabels.push({ sprite: label, col });
@@ -697,7 +701,7 @@ export function createMoonGridView({
     hintShown = true;
     hintEl = document.createElement("div");
     hintEl.className = "grid-hint";
-    hintEl.textContent = "Drag to see more";
+    hintEl.textContent = ui.dragHint;
     hintRoot.appendChild(hintEl);
     hintTimer = setTimeout(dismissPanHint, 4000);
   }
@@ -810,10 +814,10 @@ export function createMoonGridView({
     if (!focusedCell) return;
     const mesh = cellMeshByKey.get(cellKey(focusedCell)!);
     if (!mesh) return;
-    let text = `${DATE_FORMAT.format(mesh.userData.date)}. ${mesh.userData.phaseName}. ${mesh.userData.illuminatedPercent}% illuminated.`;
-    if (mesh.userData.isNewMoon) text += " New moon.";
-    if (mesh.userData.isFullMoon) text += " Full moon.";
-    if (mesh.userData.isToday) text += " Today.";
+    let text = `${dateFormat.format(mesh.userData.date)}. ${mesh.userData.phaseName}. ${ui.illuminated(mesh.userData.illuminatedPercent)}.`;
+    if (mesh.userData.isNewMoon) text += ` ${ui.newMoon}.`;
+    if (mesh.userData.isFullMoon) text += ` ${ui.fullMoon}.`;
+    if (mesh.userData.isToday) text += ` ${ui.today}.`;
     announce?.(text);
   }
 
@@ -896,7 +900,7 @@ export function createMoonGridView({
       canvas.addEventListener("blur", handleBlur);
       canvas.tabIndex = 0;
       canvas.setAttribute("role", "application");
-      canvas.setAttribute("aria-label", "Moon phase calendar. Use arrow keys to move, Enter to open a day.");
+      canvas.setAttribute("aria-label", ui.gridLabel);
     },
 
     update() {

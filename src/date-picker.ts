@@ -1,6 +1,6 @@
-import { MONTH_NAMES } from "./astronomy.js";
+import { monthName, shortMonthName, weekdayNames, type Locale } from "./locales/index.js";
+import { capitalize } from "./locales/text.js";
 
-const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const YEARS_PER_PAGE = 12;
 
 export type DatePickerMode = "day" | "month" | "year";
@@ -30,20 +30,21 @@ function sameYMD(a: Date, y: number, m: number, d: number): boolean {
   return a.getFullYear() === y && a.getMonth() === m && a.getDate() === d;
 }
 
-export function createDatePicker(): DatePicker {
+export function createDatePicker(locale: Locale): DatePicker {
+  const { ui } = locale;
   const panel = document.createElement("div");
   panel.id = "date-picker";
   panel.hidden = true;
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", "Choose a date");
+  panel.setAttribute("aria-label", ui.chooseDate);
   panel.innerHTML = `
     <div class="date-picker-header">
-      <button type="button" class="date-picker-nav" data-dir="-1" aria-label="Previous">‹</button>
+      <button type="button" class="date-picker-nav" data-dir="-1" aria-label="${ui.previous}">‹</button>
       <span class="date-picker-title"></span>
-      <button type="button" class="date-picker-nav" data-dir="1" aria-label="Next">›</button>
+      <button type="button" class="date-picker-nav" data-dir="1" aria-label="${ui.next}">›</button>
     </div>
     <div class="date-picker-grid"></div>
-    <button type="button" class="date-picker-today" hidden>Today</button>
+    <button type="button" class="date-picker-today" hidden>${ui.today}</button>
   `;
   document.body.appendChild(panel);
 
@@ -82,12 +83,12 @@ export function createDatePicker(): DatePicker {
     grid.innerHTML = "";
 
     if (mode === "day") {
-      title.textContent = `${MONTH_NAMES[displayMonth]} ${displayYear}`;
+      title.textContent = locale.monthYear(capitalize(monthName(locale, displayMonth)), displayYear);
       grid.className = "date-picker-grid date-picker-grid-day";
 
       const weekdays = document.createElement("div");
       weekdays.className = "date-picker-weekdays";
-      WEEKDAY_NAMES.forEach((name) => {
+      weekdayNames(locale).forEach((name) => {
         const s = document.createElement("span");
         s.textContent = name;
         weekdays.appendChild(s);
@@ -117,16 +118,16 @@ export function createDatePicker(): DatePicker {
       title.textContent = `${displayYear}`;
       grid.className = "date-picker-grid date-picker-grid-month";
       let focusTarget: HTMLButtonElement | null = null;
-      MONTH_NAMES.forEach((name, i) => {
+      for (let i = 0; i < 12; i++) {
         const isToday = displayYear === today.getFullYear() && i === today.getMonth();
         const isSelected = displayYear === selectedYear && i === selectedMonth;
-        const cell = makeCell(name.slice(0, 3), isToday, isSelected, false, () => {
+        const cell = makeCell(shortMonthName(locale, i), isToday, isSelected, false, () => {
           onSelect?.({ year: displayYear, month: i });
           close();
         });
         if (isSelected || (!focusTarget && isToday)) focusTarget = cell;
         grid.appendChild(cell);
-      });
+      }
       (focusTarget ?? grid.querySelector<HTMLButtonElement>(".date-picker-cell"))?.focus();
     } else {
       title.textContent = `${pageStart}–${pageStart + YEARS_PER_PAGE - 1}`;

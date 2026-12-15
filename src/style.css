@@ -754,6 +754,11 @@ body.no-webgl #page-intro h1 {
 #about-card a {
   color: #ffb020;
 }
+#about-card .site-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
 #about-close,
 #print-close {
   position: absolute;
@@ -850,8 +855,12 @@ body.no-webgl #page-intro h1 {
     padding: 5px;
   }
   #app-nav button {
-    padding: 6px 11px;
+    padding: 6px 9px;
     font-size: 12px;
+  }
+  /* "Aujourd'hui" beside a month like "Septembre 2026" needs the room. */
+  :lang(fr) #app-nav button[data-view] {
+    padding-inline: 4px;
   }
   #grid-nav {
     margin-left: 4px;
@@ -911,7 +920,7 @@ body.no-webgl #page-intro h1 {
     padding: 4px;
   }
   #app-nav button {
-    padding: 5px 8px;
+    padding: 5px 6px;
     font-size: 11px;
   }
   #grid-nav {

@@ -1,3 +1,4 @@
+import type { Locale } from "./locales/index.js";
 import type { LocationState } from "./types.js";
 
 export function createLocationState(): {
@@ -53,8 +54,6 @@ function isIOS(): boolean {
 
 // iOS browsers other than Safari start at "Never" in iOS Settings and fail
 // without ever prompting, so that's where to send iOS users.
-export function locationBlockedMessage(): string {
-  return isIOS()
-    ? "Location blocked — allow this browser in iOS Settings → Privacy → Location Services"
-    : "Location blocked — check browser and device settings";
+export function locationBlockedMessage({ ui }: Locale): string {
+  return isIOS() ? ui.location.blockedIOS : ui.location.blocked;
 }

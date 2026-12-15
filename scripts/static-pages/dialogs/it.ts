@@ -1,0 +1,28 @@
+import type { DialogCopy } from "./types.js";
+
+export const it: DialogCopy = {
+  aboutTitle: "Informazioni su questa Luna",
+  aboutIntro: "Un modello 3D della Luna in tempo reale, con la fase e la posizione reali viste da dove ti trovi. In più, un calendario con la fase lunare di ogni giorno, come un calendario lunare stampato.",
+  madeBy: "Realizzato da",
+  enjoying: "Ti piace?",
+  tip: "Offrimi un caffè su Ko-fi",
+  howItWorks: "Come funziona",
+  howPhase: "La fase, la luminosità e la leggera oscillazione della Luna (chiamata librazione) vengono da dati astronomici reali, non da una stima approssimativa.",
+  howLocation: "Se condividi la tua posizione, la Luna si inclina come la vedresti davvero alzando gli occhi, e l'app mostra quanto è alta e in che direzione guardare.",
+  howCalendar: "Ogni giorno del calendario usa gli stessi calcoli, riferiti a mezzogiorno. Clicca su un giorno per vederlo da vicino.",
+  howCompass: "Sul telefono, «Indicami la Luna» usa la bussola integrata per mostrare da che parte girarti e quanto guardare in alto. Le bussole dei telefoni indicano il nord magnetico e hanno una precisione di circa dieci gradi: prendila come un'indicazione di massima, non come un puntamento esatto.",
+  howPrivacy: "La tua posizione resta nel tuo browser. Non viene mai inviata da nessuna parte.",
+  howPrints: "Se chiedi di ricevere notizie sulle stampe, la tua email viene conservata con Netlify Forms e usata solo per avvisarti quando saranno disponibili.",
+  credits: "Crediti",
+  moonImages: "Immagini della Luna:",
+  moonData: "Dati di colore e altitudine del Lunar Reconnaissance Orbiter della NASA.",
+  astronomyMath: "Calcoli astronomici:",
+  astronomyAuthor: "di Don Cross",
+  rendering: "Rendering 3D:",
+  printTitle: "Stampe della Luna",
+  printIntro: "I poster della Luna non sono ancora disponibili. Lascia la tua email e riceverai un solo messaggio quando lo saranno.",
+  printHoneypot: "Lascia vuoto questo campo",
+  printEmail: "Email",
+  printSubmit: "Avvisami",
+  printNote: "Usata solo per questo. Niente marketing né spam.",
+};

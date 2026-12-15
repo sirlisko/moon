@@ -86,35 +86,37 @@
   </div>
 
   <div id="about-overlay" hidden>
-    <div id="about-card" role="dialog" aria-modal="true" aria-label="About this app" tabindex="-1">
+    <div id="about-card" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1">
       <button id="about-close" aria-label="Close"></button>
-      <h2>About this moon</h2>
-      <p>
+      <h2 id="about-title" data-i18n="aboutTitle">About this moon</h2>
+      <p data-i18n="aboutIntro">
         A live 3D model of the Moon, showing its real phase and position
         as seen from your location. Plus a calendar with every day's
         moon phase, like a printed lunar calendar.
       </p>
       <p class="about-byline">
-        Made by <a href="https://sirlisko.com" target="_blank" rel="noopener">Luca Lischetti (sirlisko)</a>
+        <span data-i18n="madeBy">Made by</span> <a href="https://sirlisko.com" target="_blank" rel="noopener">Luca Lischetti (sirlisko)</a>
       </p>
       <p class="about-byline">
-        Enjoying it? <a id="tip-link" href="https://ko-fi.com/sirlisko" target="_blank" rel="noopener">Buy me a coffee on Ko-fi</a>
+        <span data-i18n="enjoying">Enjoying it?</span> <a id="tip-link" data-i18n="tip" href="https://ko-fi.com/sirlisko" target="_blank" rel="noopener">Buy me a coffee on Ko-fi</a>
       </p>
-      <h3>How it works</h3>
+      <h3 data-i18n="howItWorks">How it works</h3>
       <ul>
-        <li>The phase, brightness, and slight wobble of the Moon (called libration) come from real astronomy data, not a rough guess.</li>
-        <li>If you share your location, the Moon also tilts to match what you would really see looking up, and the app shows how high it is and which direction to look.</li>
-        <li>Each day in the calendar uses the same math, checked at noon that day. Click a day to see it up close.</li>
-        <li>On a phone, "Point me at the Moon" uses the built-in compass to show which way to turn and how far to look up. Phone compasses read magnetic north and are only accurate to about ten degrees, so treat it as a nudge in the right direction rather than a precise sight.</li>
-        <li>Your location stays in your browser. It is never sent anywhere.</li>
-        <li>If you ask to hear about prints, your email is stored with Netlify Forms and used only to tell you when they are available.</li>
+        <li data-i18n="howPhase">The phase, brightness, and slight wobble of the Moon (called libration) come from real astronomy data, not a rough guess.</li>
+        <li data-i18n="howLocation">If you share your location, the Moon also tilts to match what you would really see looking up, and the app shows how high it is and which direction to look.</li>
+        <li data-i18n="howCalendar">Each day in the calendar uses the same math, checked at noon that day. Click a day to see it up close.</li>
+        <li data-i18n="howCompass">On a phone, "Point me at the Moon" uses the built-in compass to show which way to turn and how far to look up. Phone compasses read magnetic north and are only accurate to about ten degrees, so treat it as a nudge in the right direction rather than a precise sight.</li>
+        <li data-i18n="howPrivacy">Your location stays in your browser. It is never sent anywhere.</li>
+        <li data-i18n="howPrints">If you ask to hear about prints, your email is stored with Netlify Forms and used only to tell you when they are available.</li>
       </ul>
-      <h3>Credits</h3>
+      <h3 data-i18n="credits">Credits</h3>
       <ul>
-        <li>Moon images: <a href="https://svs.gsfc.nasa.gov/4720" target="_blank" rel="noopener">NASA SVS CGI Moon Kit</a>. Color and height data from NASA's Lunar Reconnaissance Orbiter.</li>
-        <li>Astronomy math: <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">astronomy-engine</a> by Don Cross.</li>
-        <li>3D rendering: <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a>.</li>
+        <li><span data-i18n="moonImages">Moon images:</span> <a href="https://svs.gsfc.nasa.gov/4720" target="_blank" rel="noopener">NASA SVS CGI Moon Kit</a>. <span data-i18n="moonData">Color and height data from NASA's Lunar Reconnaissance Orbiter.</span></li>
+        <li><span data-i18n="astronomyMath">Astronomy math:</span> <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">astronomy-engine</a> <span data-i18n="astronomyAuthor">by Don Cross</span>.</li>
+        <li><span data-i18n="rendering">3D rendering:</span> <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a>.</li>
       </ul>
+      <!-- Filled at build time with links to the year pages and other languages. -->
+      <div id="site-links"></div>
     </div>
   </div>
 
@@ -131,19 +133,19 @@
        detection can find it. -->
   <dialog id="print-dialog" aria-labelledby="print-title">
     <button id="print-close" aria-label="Close"></button>
-    <h2 id="print-title">Moon prints</h2>
-    <p>Printed posters of the moon aren't available yet. Leave your email and you'll get one message when they are.</p>
+    <h2 id="print-title" data-i18n="printTitle">Moon prints</h2>
+    <p data-i18n="printIntro">Printed posters of the moon aren't available yet. Leave your email and you'll get one message when they are.</p>
     <form id="print-form" name="print-interest" method="POST" data-netlify="true" netlify-honeypot="company">
       <input type="hidden" name="form-name" value="print-interest" />
       <input type="hidden" name="view" />
       <input type="hidden" name="year" />
-      <p hidden><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
-      <label for="print-email">Email</label>
+      <p hidden><label><span data-i18n="printHoneypot">Leave this empty</span> <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+      <label for="print-email" data-i18n="printEmail">Email</label>
       <div class="print-row">
         <input id="print-email" type="email" name="email" required autocomplete="email" />
-        <button type="submit">Notify me</button>
+        <button type="submit" data-i18n="printSubmit">Notify me</button>
       </div>
-      <p class="print-note">Only used for this. No marketing or spam.</p>
+      <p class="print-note" data-i18n="printNote">Only used for this. No marketing or spam.</p>
     </form>
     <p id="print-status" role="status"></p>
   </dialog>

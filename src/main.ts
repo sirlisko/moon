@@ -1,7 +1,6 @@
 import "./style.css";
 
 import * as THREE from "three";
-import { MONTH_NAMES } from "./astronomy.js";
 import { createMoonDetailView } from "./moon-detail.js";
 import { createMoonGridView } from "./moon-grid.js";
 import { getColorMap, getDisplacementMap, onColorMapReady, onTextureLoad } from "./textures.js";
@@ -14,10 +13,16 @@ import { createDatePicker } from "./date-picker.js";
 import { track, trackPageview } from "./analytics.js";
 import { createDatesPanel } from "./dates-panel.js";
 import { createLanguageHint } from "./language-hint.js";
+import { browserLang } from "./locales/browser-lang.js";
 import { monthName } from "./locales/index.js";
 import { capitalize } from "./locales/text.js";
 import { parsePath, type GridRoute } from "./routes.js";
 import type { AppState, AppView, GridPan, MoonOrigin, ViewInstance } from "./types.js";
+
+// The page's language comes from its path, and stays for the whole visit:
+// in-app navigation keeps to that locale's URLs.
+const { locale } = parsePath(window.location.pathname);
+const { ui } = locale;
 
 const canvas = document.querySelector<HTMLCanvasElement>("#bg")!;
 const renderer = createRenderer();
@@ -47,8 +52,7 @@ function showWebGLUnavailable() {
   const note = document.createElement("p");
   note.className = "webgl-note";
   track("no-webgl");
-  note.textContent =
-    "This app draws the Moon with WebGL, which your browser has turned off or doesn't support. Try another browser, or turn on hardware acceleration.";
+  note.textContent = ui.webglUnavailable;
   intro.appendChild(note);
   document.body.classList.add("no-webgl");
 }
@@ -79,7 +83,7 @@ getColorMap();
 getDisplacementMap();
 const loadingOverlay = document.createElement("div");
 loadingOverlay.id = "loading-overlay";
-loadingOverlay.textContent = "Loading the Moon…";
+loadingOverlay.textContent = ui.loading;
 document.body.appendChild(loadingOverlay);
 onColorMapReady(() => {
   loadingOverlay.classList.add("loading-overlay-hidden");
@@ -121,11 +125,7 @@ function onOrientationChange() {
 // an event per tick.
 let timeSliderUsed = false;
 
-// The page's language comes from its path, and stays for the whole visit:
-// in-app navigation keeps to that locale's URLs.
-const { locale } = parsePath(window.location.pathname);
-
-const NAV_DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
+const NAV_DATE_FORMAT = new Intl.DateTimeFormat(browserLang(locale), {
   year: "numeric",
   month: "short",
   day: "numeric",
@@ -157,13 +157,13 @@ let returnPan: (GridPan & { view: AppView; year: number; month: number }) | null
 const nav = document.createElement("nav");
 nav.id = "app-nav";
 nav.innerHTML = `
-  <button data-view="today">Today</button>
-  <button data-view="month">Month</button>
-  <button data-view="year">Year</button>
+  <button data-view="today">${ui.today}</button>
+  <button data-view="month">${ui.month}</button>
+  <button data-view="year">${ui.year}</button>
   <span id="grid-nav" hidden>
-    <button id="grid-prev" aria-label="Previous">‹</button>
-    <button id="grid-label" type="button" title="Jump to a date"></button>
-    <button id="grid-next" aria-label="Next">›</button>
+    <button id="grid-prev" aria-label="${ui.previous}">‹</button>
+    <button id="grid-label" type="button" title="${ui.jumpToDate}"></button>
+    <button id="grid-next" aria-label="${ui.next}">›</button>
   </span>
 `;
 document.body.appendChild(nav);
@@ -173,7 +173,7 @@ const gridNav = nav.querySelector<HTMLElement>("#grid-nav")!;
 const gridLabel = nav.querySelector<HTMLButtonElement>("#grid-label")!;
 const gridPrev = nav.querySelector<HTMLButtonElement>("#grid-prev")!;
 const gridNext = nav.querySelector<HTMLButtonElement>("#grid-next")!;
-const datePicker = createDatePicker();
+const datePicker = createDatePicker(locale);
 
 // The Today label is set when the view mounts; a tab left open overnight
 // would otherwise keep yesterday's date beside today's moon.
@@ -292,15 +292,14 @@ function stepNav(delta: number, via: "button" | "key") {
 
 function syncDetailLabel() {
   gridLabel.textContent = NAV_DATE_FORMAT.format(state.detailDate!);
-  document.title = `${gridLabel.textContent} Moon Phase`;
+  document.title = ui.detailTitle(gridLabel.textContent);
 }
 
 function backLabel(): string {
   const r = state.returnTo;
-  if (!r) return "← Back";
-  if (r.view === "today") return "← Back to today";
-  if (r.view === "year") return `← Back to ${r.year}`;
-  return `← Back to ${MONTH_NAMES[r.month]} ${r.year}`;
+  if (!r || r.view === "today") return `← ${ui.backToToday}`;
+  if (r.view === "year") return `← ${ui.backToYear(r.year)}`;
+  return `← ${ui.backToMonth(locale.monthYear(monthName(locale, r.month), r.year))}`;
 }
 
 function goToDetail(date: Date, origin: MoonOrigin | null = null, time: number | null = null) {
@@ -313,9 +312,10 @@ function goToDetail(date: Date, origin: MoonOrigin | null = null, time: number |
   setView("detail");
 }
 
-const printSignup = createPrintSignup();
+const printSignup = createPrintSignup(locale);
 
 const chrome = createChromeButtons({
+  locale,
   nav,
   announce,
   onToggleRings: (visible) => {
@@ -330,8 +330,10 @@ const chrome = createChromeButtons({
     setView(state.view);
   },
   onPrintInterest: () => {
-    track("print-interest", { view: state.view, year: state.year });
-    printSignup.open({ view: state.view, year: state.year });
+    // state.year is the last calendar browsed, which Today may not be in.
+    const year = state.view === "today" ? new Date().getFullYear() : state.year;
+    track("print-interest", { view: state.view, year });
+    printSignup.open({ view: state.view, year });
   },
 });
 
@@ -381,7 +383,6 @@ function setView(kind: AppView) {
   // Calendar/line only means anything for a single month — year view
   // always uses the strip layout regardless of the stored preference.
   chrome.calendarModeButton.hidden = kind !== "month";
-  chrome.printButton.hidden = kind === "today";
   chrome.datesButton.hidden = kind !== "month" && kind !== "year";
 
   if (kind === "today") {
@@ -392,6 +393,7 @@ function setView(kind: AppView) {
     // engine indexes, and the nav bar shows the date anyway.
     document.title = locale.home.title;
     activeView = createMoonDetailView({
+      locale,
       date: null,
       location,
       live: true,
@@ -411,6 +413,7 @@ function setView(kind: AppView) {
     document.title = kind === "month" ? locale.month(month, state.year, "").title : locale.year(state.year).title;
     const months = kind === "month" ? [state.month] : [...Array(12).keys()];
     activeView = createMoonGridView({
+      locale,
       year: state.year,
       months,
       onSelectDate: (date, origin) => {
@@ -430,6 +433,7 @@ function setView(kind: AppView) {
     gridNav.hidden = false;
     syncDetailLabel();
     activeView = createMoonDetailView({
+      locale,
       date: state.detailDate,
       time: state.detailTime,
       onTimeChange: (time) => {

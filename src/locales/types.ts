@@ -1,3 +1,5 @@
+import type { UiCopy } from "./ui/types.js";
+
 export type LocaleCode = "en" | "de" | "it" | "es" | "fr" | "pt";
 
 export interface PageCopy {
@@ -33,7 +35,11 @@ export interface Locale {
   phaseTime(date: string, time: string): string;
   monthYear(month: string, year: number): string;
   datesLabel: string;
+  calendarsLabel: string;
+  languagesLabel: string;
+  ui: UiCopy;
   closeLabel: string;
+  printStatus: { sending: string; sent: string; failed: string };
   // Written in this locale's own language: offered to visitors whose browser
   // prefers it while they are on another locale's page.
   availableIn: string;

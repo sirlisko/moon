@@ -5,6 +5,7 @@ import { fr } from "./fr.js";
 import { it } from "./it.js";
 import { pt } from "./pt.js";
 import { phaseEvents } from "../phase-dates.js";
+import { capitalize } from "./text.js";
 import type { Locale, PageCopy } from "./types.js";
 
 export type { Locale, LocaleCode, PageCopy } from "./types.js";
@@ -16,6 +17,22 @@ export function monthName(locale: Locale, month0: number): string {
   return new Intl.DateTimeFormat(locale.lang, { month: "long", timeZone: "UTC" }).format(
     new Date(Date.UTC(2001, month0, 15))
   );
+}
+
+export function shortMonthName(locale: Locale, month0: number): string {
+  return shortLabel(locale, { month: "short" }, new Date(Date.UTC(2001, month0, 15)));
+}
+
+// Sunday first, matching Date.getDay().
+export function weekdayNames(locale: Locale): string[] {
+  return [...Array(7).keys()].map((day) =>
+    shortLabel(locale, { weekday: "short" }, new Date(Date.UTC(2023, 0, 1 + day)))
+  );
+}
+
+function shortLabel(locale: Locale, options: Intl.DateTimeFormatOptions, date: Date): string {
+  const text = new Intl.DateTimeFormat(locale.lang, { ...options, timeZone: "UTC" }).format(date);
+  return capitalize(text.replace(/\.$/, ""));
 }
 
 function dayOfMonth(locale: Locale, date: Date): number {
