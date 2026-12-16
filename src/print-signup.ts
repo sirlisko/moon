@@ -36,6 +36,7 @@ export function createPrintSignup(locale: Locale): PrintSignup {
   const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const viewInput = form.querySelector<HTMLInputElement>('input[name="view"]')!;
   const yearInput = form.querySelector<HTMLInputElement>('input[name="year"]')!;
+  form.querySelector<HTMLInputElement>('input[name="locale"]')!.value = locale.code;
   const closeButton = dialog.querySelector<HTMLButtonElement>("#print-close")!;
   closeButton.innerHTML = icon("close");
   closeButton.setAttribute("aria-label", locale.closeLabel);

@@ -44,6 +44,7 @@ test("Print button opens an email signup and tracks interest without the address
   expect(submitted.get("form-name")).toBe("print-interest");
   expect(submitted.get("email")).toBe("reader@example.com");
   expect(submitted.get("year")).toBe("2026");
+  expect(submitted.get("locale")).toBe("en");
   const events = await page.evaluate(() => window.__events.filter((e) => e.name?.startsWith("print-")));
   expect(events.map((e) => e.name)).toEqual(["print-interest", "print-signup"]);
   expect(JSON.stringify(events)).not.toContain("reader@example.com");

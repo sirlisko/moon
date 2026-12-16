@@ -13,6 +13,12 @@ test("Today view loads live with a phase label and no errors", async ({ page }) 
   expect(errors).toEqual([]);
 });
 
+test("print signup records the page's language", async ({ page }) => {
+  await page.goto("/fase-lunare-oggi/");
+  await page.click("#print-button");
+  await expect(page.locator('#print-form input[name="locale"]')).toHaveValue("it");
+});
+
 test("prints are offered for tonight's Moon, under the current year", async ({ page }) => {
   await page.goto("/?view=year&year=2030");
   await page.click('button[data-view="today"]');
