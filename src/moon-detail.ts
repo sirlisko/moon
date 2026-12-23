@@ -20,7 +20,6 @@ import { setMoonRotation } from "./moon-orientation.js";
 import { createMoonReadout, momentFor } from "./moon-readout.js";
 import { createMoonDetailMaterial, setSun, updateDetailMaps } from "./moon-shader.js";
 import type { OrientationState } from "./orientation.js";
-import { getStarPatches } from "./star-field.js";
 import { getDetailMaps, loadFineMaps } from "./textures.js";
 import type { LocationState, MoonOrigin, ViewInstance } from "./types.js";
 
@@ -109,23 +108,11 @@ export function createMoonDetailView({
   const dateFormat = new Intl.DateTimeFormat(browserLang(locale), { year: "numeric", month: "long", day: "numeric" });
 
   const scene = new THREE.Scene();
-  // Far plane clears the star sphere (radius 800) even at maximum zoom-out;
-  // near plane is well inside the closest the camera can get.
-  const camera = new THREE.PerspectiveCamera(DEFAULT_FOV, 1, 1, 3000);
+  const camera = new THREE.PerspectiveCamera(DEFAULT_FOV, 1, 1, MAX_ZOOM_DISTANCE * 2);
   camera.position.copy(DEFAULT_CAMERA_POSITION);
 
   const moon = createMoonMesh();
   scene.add(moon);
-
-  // transparent purely so the star field can fade in behind the arriving
-  // moon — the grid it came from has no stars of its own.
-  const starsMaterial = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: 0.7,
-    sizeAttenuation: true,
-    transparent: true,
-  });
-  for (const patch of getStarPatches()) scene.add(new THREE.Points(patch, starsMaterial));
 
   let controls: OrbitControls | null = null;
   let hud: MoonHud | null = null;
@@ -151,7 +138,6 @@ export function createMoonDetailView({
     cell && date ? computeMoonVisual(localNoon(date.getFullYear(), date.getMonth(), date.getDate())) : null;
 
   function setFade(opacity: number | null) {
-    starsMaterial.opacity = opacity ?? 1;
     hud?.setOpacity(opacity);
   }
 
@@ -346,7 +332,7 @@ export function createMoonDetailView({
     // Called by main.js when the nav arrows step a day while this view stays
     // mounted: recompute for the new date and ease across to it (see STEP_MS)
     // instead of tearing the view down and building another one, which cut
-    // between two skies — and rebuilt the star field underneath.
+    // between two skies.
     setDate(next: Date, nextTime: number | null) {
       flight.abandon();
       cellVisual = null;
@@ -376,9 +362,6 @@ export function createMoonDetailView({
       hud?.dispose();
       moon.geometry.dispose();
       moon.material.dispose();
-      // The star geometry is shared across views (getStarPatches) — only
-      // this view's material is ours to dispose.
-      starsMaterial.dispose();
     },
   };
 }

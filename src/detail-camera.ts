@@ -22,7 +22,7 @@ export const DEFAULT_FOV = THREE.MathUtils.radToDeg(
 // Zoom range, as multiples of the default distance: the same 2× in / 4× out
 // as before. Nothing can reach the surface from here, but the clamp still
 // keeps zoom from overshooting into "Moon fills everything" / "Moon is a
-// dot in the starfield".
+// dot in the dark".
 export const MIN_ZOOM_DISTANCE = CAMERA_DEFAULT_DISTANCE / 2;
 export const MAX_ZOOM_DISTANCE = CAMERA_DEFAULT_DISTANCE * 4;
 // What counts as "the user has moved the camera" — for the Reset view button

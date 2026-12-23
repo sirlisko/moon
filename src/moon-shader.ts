@@ -11,7 +11,7 @@ import type { DetailMaps } from "./textures.js";
 // As a fraction of SUN_INTENSITY. Real earthshine is ~1/10,000 of sunlight,
 // which is invisible in a linear render — the eye's log response is why
 // photographs show it at all — so this is a deliberate exaggeration, tuned to
-// leave a new moon a dim grey disc against the stars.
+// leave a new moon a dim grey disc against the black sky.
 const EARTHSHINE = 0.03;
 // Earth is blue-white, and the Da Vinci glow reads faintly cool.
 const EARTHSHINE_COLOR = 0xdfe9ff;

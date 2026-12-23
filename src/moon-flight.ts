@@ -12,7 +12,7 @@ import type { MoonOrigin } from "./types.js";
 // own framing. The grid hands over the cell's on-screen circle (MoonOrigin)
 // and the moon starts there, so the two views read as one continuous object
 // instead of a cut; the fades bring in everything the grid had no
-// counterpart for (stars, HUD, back button).
+// counterpart for (HUD, back button).
 const TRANSITION_MS = 520;
 
 interface Pose {
