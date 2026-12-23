@@ -28,6 +28,9 @@ jobs:
       - name: Unit tests (astronomy math)
         run: pnpm test:unit
 
+      - name: Build (prerenders every page)
+        run: pnpm build
+
       - name: Install Playwright's Chromium
         run: pnpm exec playwright install --with-deps chromium
 
