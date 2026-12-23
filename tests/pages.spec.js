@@ -37,11 +37,21 @@ test("a phase in the dates panel opens its day, and back returns to the month", 
   await expect(page).toHaveURL(/\/calendario-lunare\/2027\/gennaio\/$/);
 });
 
-test("the dates panel is only offered on the grid views", async ({ page }) => {
-  await page.goto("/");
+test("the dates panel on Today lists the current phases, and a day opened from it leads back", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-31T12:00:00Z"));
+  await page.goto("/fase-lunare-oggi/");
+  await page.click("#dates-button");
+  const panel = page.locator("#dates-panel");
+  // December's last phase was the day before.
+  await expect(panel.locator("#dates-title")).toHaveText("Fasi lunari di gennaio 2027");
+  await page.keyboard.press("ArrowRight");
+  await expect(panel).toBeVisible();
+
+  await panel.locator(".phase-2 a").click();
+  await expect(page).toHaveURL(/\/calendario-lunare\/2027\/gennaio\/22\/$/);
   await expect(page.locator("#dates-button")).toBeHidden();
-  await page.click('button[data-view="year"]');
-  await expect(page.locator("#dates-button")).toBeVisible();
+  await page.click(".back-button");
+  await expect(page).toHaveURL(/\/fase-lunare-oggi\/$/);
 });
 
 test("a day's own address opens it in its language, and leads back to its month", async ({ page }) => {

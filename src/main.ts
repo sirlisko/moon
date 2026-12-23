@@ -17,6 +17,7 @@ import { createLanguageHint } from "./language-hint.js";
 import { browserLang } from "./locales/browser-lang.js";
 import { monthName } from "./locales/index.js";
 import { capitalize } from "./locales/text.js";
+import { monthOfNextPhase } from "./phase-dates.js";
 import { parsePath, type GridRoute } from "./routes.js";
 import type { AppState, AppView, GridPan, MoonOrigin, ViewInstance } from "./types.js";
 
@@ -186,7 +187,9 @@ const datePicker = createDatePicker(locale);
 // The Today label is set when the view mounts; a tab left open overnight
 // would otherwise keep yesterday's date beside today's moon.
 setInterval(() => {
-  if (state.view === "today") gridLabel.textContent = NAV_DATE_FORMAT.format(new Date());
+  if (state.view !== "today") return;
+  gridLabel.textContent = NAV_DATE_FORMAT.format(new Date());
+  datesPanel.setRoute(datesRoute());
 }, 60_000);
 
 gridLabel.addEventListener("click", () => {
@@ -372,7 +375,9 @@ const languageHint = createLanguageHint(locale, chrome.getTopInset, (to) =>
   track("language-hint", { from: locale.code, to: to.code })
 );
 
-function currentGrid(): GridRoute | null {
+// Not on a single day: its way back already leads to a calendar.
+function datesRoute(): GridRoute | null {
+  if (state.view === "today") return monthOfNextPhase(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
   if (state.view === "month") return { year: state.year, month0: state.month };
   if (state.view === "year") return { year: state.year, month0: null };
   return null;
@@ -402,7 +407,7 @@ function setView(kind: AppView, historyMode: HistoryMode = "push") {
   // Calendar/line only means anything for a single month — year view
   // always uses the strip layout regardless of the stored preference.
   chrome.calendarModeButton.hidden = kind !== "month";
-  chrome.datesButton.hidden = kind !== "month" && kind !== "year";
+  chrome.datesButton.hidden = kind === "detail";
 
   if (kind === "today") {
     gridNav.hidden = false;
@@ -496,7 +501,7 @@ function setView(kind: AppView, historyMode: HistoryMode = "push") {
   chrome.layoutChromeButtons();
   activeView!.resize(window.innerWidth, window.innerHeight);
   syncUrl(state, locale, historyMode);
-  datesPanel.setRoute(currentGrid());
+  datesPanel.setRoute(datesRoute());
   languageHint.update((to) => viewPath(state, to));
   trackPageview();
 }
@@ -538,7 +543,7 @@ window.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if (state.view !== "today" && state.view !== "detail") return;
   if (datePicker.isOpen()) return;
-  if ((e.target as Element).closest("input, textarea, select, dialog, [role=dialog]")) return;
+  if ((e.target as Element).closest("input, textarea, select, dialog, aside, [role=dialog]")) return;
   e.preventDefault();
   stepNav(e.key === "ArrowLeft" ? -1 : 1, "key");
 });
