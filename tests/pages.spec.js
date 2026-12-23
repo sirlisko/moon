@@ -87,9 +87,15 @@ test("the week starts on Monday where the visitor's calendars do", async ({ page
   await expect(page.locator(".date-picker-days button").nth(4)).toHaveText("1");
 });
 
-test("the dates panel says what is special about a full moon", async ({ page }) => {
+test("the dates panel says what is special about a full moon and links the year's calendar file", async ({ page, request }) => {
   await page.goto("/calendario-lunare/2026/dicembre/");
   await page.click("#dates-button");
   const panel = page.locator("#dates-panel");
   await expect(panel.locator(".phase-2 .phase-notes")).toHaveText("Luna Fredda · superluna");
+
+  const link = panel.locator("a[data-calendar-file]");
+  await expect(link).toHaveText("Aggiungi le fasi del 2026 al tuo calendario (.ics)");
+  const file = await request.get(await link.getAttribute("href"));
+  expect(file.headers()["content-type"]).toContain("text/calendar");
+  expect(await file.text()).toContain("SUMMARY:Luna piena · Luna Fredda · superluna");
 });

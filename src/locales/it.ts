@@ -35,6 +35,7 @@ export const it: Locale = {
       total: "eclissi lunare totale",
     },
   },
+  calendarFile: (y) => `Aggiungi le fasi del ${y} al tuo calendario (.ics)`,
   firstWeekday: 1,
   firstDay: "1°",
   phaseTime: (date, time) => `${date} alle ${time}`,

@@ -14,13 +14,21 @@ interface DatesPanelOptions {
   getTopInset: () => number;
   onOpen: () => void;
   onNavigate: (route: GridRoute) => void;
+  onCalendarFile: (year: number) => void;
 }
 
 // The markup lives in index.html, and on a prerendered page it already holds
 // that page's dates in the locale's zone: that copy is what search engines
 // read, so it is left alone until the panel opens onto a different grid or
 // for a visitor in another zone.
-export function createDatesPanel({ locale, button, getTopInset, onOpen, onNavigate }: DatesPanelOptions): DatesPanel {
+export function createDatesPanel({
+  locale,
+  button,
+  getTopInset,
+  onOpen,
+  onNavigate,
+  onCalendarFile,
+}: DatesPanelOptions): DatesPanel {
   const panel = document.querySelector<HTMLElement>("#dates-panel")!;
   const content = panel.querySelector<HTMLElement>("#dates-content")!;
   const closeButton = panel.querySelector<HTMLButtonElement>("#dates-close")!;
@@ -83,6 +91,8 @@ export function createDatesPanel({ locale, button, getTopInset, onOpen, onNaviga
   // Links stay real links for crawlers and new tabs; a plain click moves the
   // app instead of reloading it.
   content.addEventListener("click", (e) => {
+    const file = (e.target as Element).closest<HTMLAnchorElement>("a[data-calendar-file]");
+    if (file) return onCalendarFile(Number(file.dataset.calendarFile));
     const link = (e.target as Element).closest<HTMLAnchorElement>("a[data-year]");
     if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();

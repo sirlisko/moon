@@ -1014,6 +1014,10 @@ body.no-webgl #page-intro h1 {
 .dates-note {
   margin: 14px 0 0;
 }
+.calendar-file {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
 .phase-list {
   margin: 0;
   padding: 0;

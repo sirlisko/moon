@@ -2,7 +2,7 @@ import { fullMoonNotes } from "./full-moons.js";
 import { capitalize } from "./locales/text.js";
 import { gridPageCopy, monthName, type Locale } from "./locales/index.js";
 import { phaseEvents, type PhaseEvent } from "./phase-dates.js";
-import { gridPath, hasPage, type GridRoute } from "./routes.js";
+import { calendarFilePath, gridPath, hasPage, type GridRoute } from "./routes.js";
 
 // Built as a string rather than DOM nodes because the build writes the same
 // markup into every prerendered page that the app renders at runtime.
@@ -70,6 +70,14 @@ function monthSection(locale: Locale, year: number, month0: number, timeZone: st
   return `<h3>${heading}</h3>${phaseList(locale, phaseEvents(year, month0, timeZone), timeZone)}`;
 }
 
+// No `download` attribute: with one, iOS saves the file instead of offering to
+// add the events, and other browsers download it either way.
+function calendarFileLink(locale: Locale, year: number): string {
+  if (!hasPage(year)) return "";
+  const label = escapeHtml(locale.calendarFile(year));
+  return `<p class="calendar-file"><a href="${calendarFilePath(locale, year)}" data-calendar-file="${year}">${label}</a></p>`;
+}
+
 function cityOf(timeZone: string): string {
   return timeZone.split("/").pop()!.replace(/_/g, " ");
 }
@@ -88,6 +96,7 @@ export function renderDatesContent(locale: Locale, route: GridRoute, timeZone = 
     `<p class="dates-intro">${escapeHtml(copy.intro)}</p>` +
     body +
     `<p class="dates-note">${escapeHtml(note)}</p>` +
+    calendarFileLink(locale, route.year) +
     siblingLinks(locale, route)
   );
 }

@@ -354,6 +354,7 @@ const datesPanel = createDatesPanel({
     if (route.month0 !== null) state.month = route.month0;
     setView(route.month0 === null ? "year" : "month");
   },
+  onCalendarFile: (year) => track("calendar-file", { year }),
 });
 
 const languageHint = createLanguageHint(locale, chrome.getTopInset, (to) =>

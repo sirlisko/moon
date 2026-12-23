@@ -34,6 +34,7 @@ export const es: Locale = {
       total: "eclipse lunar total",
     },
   },
+  calendarFile: (y) => `Añadir las fases de ${y} a tu calendario (.ics)`,
   firstWeekday: 1,
   // Intl writes "jue, 7 de enero"; the comma after the weekday reads wrong.
   phaseTime: (date, time) => `${date.replace(",", "")}, ${time} h`,

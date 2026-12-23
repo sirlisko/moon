@@ -3,7 +3,8 @@ import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { renderDatesContent } from "../../src/dates-content.js";
 import { DEFAULT_LOCALE, LOCALES, gridPageCopy, type Locale } from "../../src/locales/index.js";
-import { FIRST_PAGE_YEAR, LAST_PAGE_YEAR, gridPath, hasPage, parsePath, routeKey, type GridRoute } from "../../src/routes.js";
+import { FIRST_PAGE_YEAR, LAST_PAGE_YEAR, calendarFilePath, gridPath, hasPage, parsePath, routeKey, type GridRoute } from "../../src/routes.js";
+import { renderCalendarFile } from "./calendar-file.js";
 import { dialogCopy } from "./dialogs/index.js";
 import { ORIGIN, renderPage, type PageSpec } from "./html.js";
 import { renderSiteLinks } from "./site-links.js";
@@ -46,6 +47,16 @@ function notFoundPage(locale: Locale): PageSpec {
   return { ...homePage(locale), noindex: true };
 }
 
+function calendarFiles(): { path: string; render: () => string }[] {
+  const years = gridRoutes().filter((route) => route.month0 === null);
+  return LOCALES.flatMap((locale) =>
+    years.map(({ year }) => ({
+      path: calendarFilePath(locale, year),
+      render: () => renderCalendarFile(locale, year),
+    }))
+  );
+}
+
 // Netlify serves an existing file before looking at these, so they only catch
 // paths without a page, such as a year out of range.
 function notFoundRules(locales: Locale[]): string {
@@ -85,6 +96,15 @@ export function staticPages(): Plugin {
         return renderPage(html, pageAt(new URL(originalUrl ?? "/", ORIGIN).pathname));
       },
     },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = request.url?.split("?")[0];
+        const file = path?.endsWith(".ics") && calendarFiles().find((f) => f.path === path);
+        if (!file) return next();
+        response.setHeader("Content-Type", "text/calendar; charset=utf-8");
+        response.end(file.render());
+      });
+    },
     closeBundle() {
       if (!building) return;
       const template = readFileSync(join(outDir, "index.html"), "utf8");
@@ -97,6 +117,7 @@ export function staticPages(): Plugin {
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, renderPage(template, page));
       }
+      for (const { path, render } of calendarFiles()) writeFileSync(join(outDir, path), render());
       writeFileSync(join(outDir, "404.html"), renderPage(template, notFoundPage(DEFAULT_LOCALE)));
       const localized = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
       for (const locale of localized) {

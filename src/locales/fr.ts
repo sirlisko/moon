@@ -38,6 +38,7 @@ export const fr: Locale = {
       total: "éclipse totale de Lune",
     },
   },
+  calendarFile: (y) => `Ajouter les phases de ${y} à votre agenda (.ics)`,
   firstWeekday: 1,
   firstDay: "1er",
   phaseTime: (date, time) => `${date} à ${time}`,

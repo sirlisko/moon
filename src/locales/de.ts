@@ -34,6 +34,7 @@ export const de: Locale = {
       total: "totale Mondfinsternis",
     },
   },
+  calendarFile: (y) => `Mondphasen ${y} in deinen Kalender übernehmen (.ics)`,
   firstWeekday: 1,
   phaseTime: (date, time) => `${date} um ${time} Uhr`,
   monthYear: (m, y) => `${m} ${y}`,

@@ -42,6 +42,8 @@ export interface Locale {
     supermoon: string;
     eclipse: Record<EclipseKind, string>;
   };
+  // The link to a year's phases as a file for calendar apps.
+  calendarFile(year: number): string;
   // How "1" reads as the first of a month, where Intl doesn't write it the
   // way the language does ("1°", "1er", "1º").
   firstDay?: string;
