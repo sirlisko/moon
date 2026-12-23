@@ -7,7 +7,7 @@
 // on a fair few), so they sat off-centre differently per platform.
 //
 // Paths are Lucide's (ISC licensed), inlined rather than taken as a dependency
-// for six icons. The `viewBox` is theirs too — 24×24 with a 2px stroke — and
+// for a dozen icons. The `viewBox` is theirs too — 24×24 with a 2px stroke — and
 // the rendered size comes from CSS in `em`, so the responsive font-size steps
 // in style.css still shrink the icons along with everything else.
 
@@ -18,6 +18,7 @@ const PATHS = {
   halo: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/>',
   grid: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  share: '<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',

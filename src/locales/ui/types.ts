@@ -26,6 +26,7 @@ export interface UiCopy {
   lineView: string;
   calendarView: string;
   print: string;
+  share: string;
   copyLink: string;
   linkCopied: string;
   copyFailed: string;

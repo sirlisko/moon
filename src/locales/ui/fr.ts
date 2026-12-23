@@ -25,6 +25,7 @@ export const fr: UiCopy = {
   lineView: "Vue en ligne.",
   calendarView: "Vue calendrier.",
   print: "L'obtenir en affiche",
+  share: "Partager cette vue",
   copyLink: "Copier le lien vers cette vue",
   linkCopied: "Lien copié",
   copyFailed: "Échec de la copie : le lien est dans la barre d'adresse",

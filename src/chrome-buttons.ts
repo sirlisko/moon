@@ -1,7 +1,7 @@
 import { icon } from "./icons.js";
 import { track } from "./analytics.js";
 import type { Locale } from "./locales/index.js";
-import type { IconName } from "./icons.js";
+import { createShareButton } from "./share-button.js";
 
 const RINGS_STORAGE_KEY = "moon:showRings"; // off by default — a cleaner-looking grid — remembered across visits
 const CALENDAR_STORAGE_KEY = "moon:calendarMode"; // on by default — remembered across visits, opt-out via the toggle
@@ -160,58 +160,7 @@ export function createChromeButtons({
 
   printButton.addEventListener("click", () => onPrintInterest?.());
 
-  const shareButton = document.createElement("button");
-  shareButton.id = "share-button";
-  shareButton.className = "icon-button";
-  shareButton.innerHTML = icon("link");
-  shareButton.title = ui.copyLink;
-  shareButton.setAttribute("aria-label", ui.copyLink);
-  chromeButtons.appendChild(shareButton);
-
-  // The async Clipboard API is unavailable over plain http and can be
-  // blocked by permissions policy — hence the legacy fallback.
-  async function copyLink(): Promise<boolean> {
-    const url = window.location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      return true;
-    } catch { /* fall through */ }
-    try {
-      const scratch = document.createElement("textarea");
-      scratch.value = url;
-      scratch.setAttribute("readonly", "");
-      scratch.style.position = "fixed";
-      scratch.style.opacity = "0";
-      document.body.appendChild(scratch);
-      scratch.select();
-      const copied = document.execCommand("copy");
-      scratch.remove();
-      return copied;
-    } catch {
-      return false;
-    }
-  }
-
-  function setShareState(name: IconName, label: string) {
-    shareButton.innerHTML = icon(name);
-    shareButton.title = label;
-    shareButton.setAttribute("aria-label", label);
-  }
-
-  let shareResetTimer: ReturnType<typeof setTimeout> | null = null;
-  shareButton.addEventListener("click", async () => {
-    track("share");
-    const copied = await copyLink();
-    if (copied) {
-      setShareState("check", ui.linkCopied);
-      announce?.(ui.linkCopied);
-    } else {
-      setShareState("close", ui.copyFailed);
-      announce?.(ui.copyFailed);
-    }
-    if (shareResetTimer) clearTimeout(shareResetTimer);
-    shareResetTimer = setTimeout(() => setShareState("link", ui.copyLink), 2200);
-  });
+  chromeButtons.appendChild(createShareButton(locale, announce));
 
   // Markup lives in index.html rather than here: the app is a WebGL canvas,
   // so this copy is most of the text a crawler can read on the page.

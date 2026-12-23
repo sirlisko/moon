@@ -25,6 +25,7 @@ export const es: UiCopy = {
   lineView: "Vista en línea.",
   calendarView: "Vista de calendario.",
   print: "Conseguirlo como lámina",
+  share: "Compartir esta vista",
   copyLink: "Copiar el enlace a esta vista",
   linkCopied: "Enlace copiado",
   copyFailed: "No se ha podido copiar: el enlace está en la barra de direcciones",
