@@ -12,35 +12,32 @@ import {
   MOON_RADIUS,
   computeFov,
 } from "./detail-camera.js";
-import { blendCycle, easeInOutCubic } from "./easing.js";
+import { blendAngle, easeInOutCubic } from "./easing.js";
 import { browserLang } from "./locales/browser-lang.js";
 import type { Locale } from "./locales/index.js";
 import { createMoonFlight } from "./moon-flight.js";
 import { createMoonHud, type MoonHud } from "./moon-hud.js";
+import { setMoonRotation } from "./moon-orientation.js";
 import { createMoonReadout, momentFor } from "./moon-readout.js";
-import { sunDirFromPhase, earthshineFromPhase, earthshineColor, SUN_INTENSITY } from "./moon-shader.js";
+import { earthshineFromSun, earthshineColor, SUN_INTENSITY } from "./moon-shader.js";
 import type { OrientationState } from "./orientation.js";
 import { getStarPatches } from "./star-field.js";
 import { getColorMap, getDisplacementMap } from "./textures.js";
 import type { LocationState, MoonOrigin, ViewInstance } from "./types.js";
 
-const BASE_ROTATION_Y = Math.PI * 1.54;
-const BASE_ROTATION_X = Math.PI * 0.02;
 const REFRESH_INTERVAL_MS = 30000;
 // Stepping a day with the nav arrows keeps this view mounted and eases the
 // sky from one day to the next (the terminator sweeps across, the tilt
 // follows) rather than cutting — see setDate below.
 const STEP_MS = 450;
 
-// The parallactic angle rolls the Moon's whole appearance about the line of
+// The observer's zenith rolls the Moon's whole appearance about the line of
 // sight — the terminator turns with the surface — so it can't be a
 // `moon.rotation.z`: three.js composes an XYZ Euler as Rx·Ry·Rz, which
-// applies the z term in the *moon's* frame, and under BASE_ROTATION_Y (~277°)
-// that axis lands within a couple of degrees of world -x. Setting rotation.z
-// therefore pitched the sphere about the horizontal screen axis, spinning the
-// surface north/south under a terminator that stayed put — 41° of it for a
-// mid-latitude observer. The roll is applied in world space instead, to the
-// moon's orientation and to the sun direction alike.
+// applies the z term in the *moon's* frame, already turned to face us, where
+// it would pitch the surface north/south under a terminator that stayed put.
+// The roll is applied in world space instead, to the moon's orientation and
+// to the sun direction alike.
 const VIEW_AXIS = new THREE.Vector3(0, 0, 1);
 
 export interface MoonDetailViewOptions {
@@ -146,7 +143,7 @@ export function createMoonDetailView({
   // Earthshine, replacing what was a dim HemisphereLight: light from the
   // Earth, which from the Moon sits in the viewer's own direction — fixed at
   // +z rather than following the orbiting camera, since that's where Earth
-  // is in this scene. Its intensity tracks the phase (earthshineFromPhase,
+  // is in this scene. Its intensity tracks the phase (earthshineFromSun,
   // set per frame in update()), and the grid's cell shader applies the same
   // term, so the night side of a given day matches in both views.
   const earthLight = new THREE.DirectionalLight(earthshineColor(), 0);
@@ -168,6 +165,7 @@ export function createMoonDetailView({
   // Rebuilt every frame in update(); kept here so the loop allocates nothing.
   const roll = new THREE.Quaternion();
   const moonEuler = new THREE.Euler();
+  const sun = new THREE.Vector3();
 
   const cell = from && !prefersReducedMotion() ? from : null;
   // The day as its grid cell drew it — at noon, while this view may be showing
@@ -254,41 +252,37 @@ export function createMoonDetailView({
     // Mid-step, the sky shown is somewhere between the day we were on and
     // the day stepped to; with no step running these are just `current`.
     const step = stepFrom ? easeInOutCubic(Math.min(1, (performance.now() - stepStart) / STEP_MS)) : 1;
-    let phase = stepFrom ? blendCycle(stepFrom.phase, current.phase, step, 1) : current.phase;
+    sun.lerpVectors(stepFrom?.sun ?? current.sun, current.sun, step);
     let libLon = stepFrom ? THREE.MathUtils.lerp(stepFrom.libLonRad, current.libLonRad, step) : current.libLonRad;
     let libLat = stepFrom ? THREE.MathUtils.lerp(stepFrom.libLatRad, current.libLatRad, step) : current.libLatRad;
     // Mid-flight, the moon is somewhere between its grid cell (that day at
     // noon) and this view's own moment, so it starts out lit and turned
     // exactly as the cell that was clicked, whatever the time shown here.
     if (cellVisual && arrived < 1) {
-      phase = blendCycle(cellVisual.phase, phase, arrived, 1);
+      sun.lerpVectors(cellVisual.sun, sun, arrived);
       libLon = THREE.MathUtils.lerp(cellVisual.libLonRad, libLon, arrived);
       libLat = THREE.MathUtils.lerp(cellVisual.libLatRad, libLat, arrived);
     }
-    const tilt = stepFrom
-      ? blendCycle(stepFrom.parallacticAngle, current.parallacticAngle, step, Math.PI * 2)
-      : current.parallacticAngle;
+    const tilt = stepFrom ? blendAngle(stepFrom.zenithAngle, current.zenithAngle, step) : current.zenithAngle;
     if (step >= 1) stepFrom = null;
 
-    // Negated: the parallactic angle is the position angle of the zenith
-    // measured from the celestial pole counter-clockwise, and the moon is
-    // drawn pole-up, so putting the zenith upright turns the disc the other
+    // Negated: the zenith is `tilt` counter-clockwise of the pole the moon is
+    // drawn with up, so putting the zenith upright turns the disc the other
     // way — a waxing crescent low in the west ends up smiling at a sun that
-    // has already set, rather than lit from the side. The parallactic roll
-    // has no counterpart in the grid — it depends on the observer's horizon,
-    // which a calendar cell knows nothing about — so it eases in from zero
-    // over the flight, and is simply 0 until location is granted.
+    // has already set, rather than lit from the side. The roll has no
+    // counterpart in the grid — it depends on the observer's horizon, which a
+    // calendar cell knows nothing about — so it eases in from zero over the
+    // flight, and is simply 0 until location is granted.
     roll.setFromAxisAngle(VIEW_AXIS, -tilt * arrived);
 
-    // The one place the lighting is applied, so a blended phase and a plain
+    // The one place the lighting is applied, so a blended sky and a plain
     // one can't diverge. The sun is rolled with the moon so the terminator
     // turns with the surface; earthshine sits on the view axis itself and
     // the roll leaves it where it is.
-    sunLight.position.copy(sunDirFromPhase(phase)).applyQuaternion(roll).multiplyScalar(100);
-    earthLight.intensity = earthshineFromPhase(phase);
-
-    moonEuler.set(BASE_ROTATION_X + libLat, BASE_ROTATION_Y + libLon, 0);
-    moon.quaternion.setFromEuler(moonEuler).premultiply(roll);
+    sun.normalize();
+    earthLight.intensity = earthshineFromSun(sun);
+    sunLight.position.copy(sun).applyQuaternion(roll).multiplyScalar(100);
+    moon.quaternion.setFromEuler(setMoonRotation(moonEuler, libLon, libLat)).premultiply(roll);
   }
 
   return {

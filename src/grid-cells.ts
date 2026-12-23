@@ -1,14 +1,12 @@
 import * as THREE from "three";
-import { computeMoonVisual, daysInMonth, getPhaseName, localNoon } from "./astronomy.js";
+import { computeMoonVisual, daysInMonth, getPhaseName, localNoon, moonPhase } from "./astronomy.js";
 import { createTextSprite, createTextTexture, getRingMaterial, markToday, type TextTexture } from "./grid-labels.js";
 import { CELL_RADIUS, type GridShape } from "./grid-layout.js";
 import { monthName, shortMonthName, weekdayNames, type Locale } from "./locales/index.js";
 import { capitalize } from "./locales/text.js";
+import { setMoonRotation } from "./moon-orientation.js";
 import { createMoonCellMaterial } from "./moon-shader.js";
 import { getColorMap } from "./textures.js";
-
-const BASE_ROTATION_Y = Math.PI * 1.54;
-const BASE_ROTATION_X = Math.PI * 0.02;
 
 export interface CellRef {
   day: number;
@@ -115,19 +113,18 @@ function addMonthCells(
   for (let day = 1; day <= n; day++) {
     const date = localNoon(year, month0, day);
     const visual = computeMoonVisual(date);
-    const prevPhase = computeMoonVisual(localNoon(year, month0, day - 1)).phase;
-    const nextPhase = computeMoonVisual(localNoon(year, month0, day + 1)).phase;
+    const prevPhase = moonPhase(localNoon(year, month0, day - 1));
+    const nextPhase = moonPhase(localNoon(year, month0, day + 1));
     const isNewMoon = distToNew(visual.phase) < distToNew(prevPhase) && distToNew(visual.phase) < distToNew(nextPhase);
     const isFullMoon =
       distToFull(visual.phase) < distToFull(prevPhase) && distToFull(visual.phase) < distToFull(nextPhase);
 
-    const material = createMoonCellMaterial(getColorMap(), visual.phase);
+    const material = createMoonCellMaterial(getColorMap(), visual.sun);
     const mesh = new THREE.Mesh(getCellGeometry(), material);
     // The date's real libration (the Moon's ±7° nod), the same as the
     // detail view applies — without it, opening a day tipped the moon
     // slightly as the flight handed over.
-    mesh.rotation.x = BASE_ROTATION_X + visual.libLatRad;
-    mesh.rotation.y = BASE_ROTATION_Y + visual.libLonRad;
+    setMoonRotation(mesh.rotation, visual.libLonRad, visual.libLatRad);
     mesh.userData = {
       date,
       day,

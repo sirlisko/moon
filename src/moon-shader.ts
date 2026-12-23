@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { ViewDirection } from "./astronomy.js";
 
 // Earthshine — sunlight bounced off the Earth onto the Moon's night side,
 // the real "old moon in the new moon's arms". It replaces what used to be a
@@ -21,25 +22,14 @@ const EARTHSHINE_COLOR = 0xdfe9ff;
 // flight, and any mismatch reads as the moon changing under you.
 export const SUN_INTENSITY = 1.6;
 
-// Turns a 0..1 phase fraction into a world-space sun direction. This is the
-// single source of truth for "which way is the sun" — both the grid's
-// per-cell shader material and the detail view's DirectionalLight derive
-// their lighting from this same function, so the two views can't diverge.
-// theta=0 → new moon (light behind moon), theta=π → full moon (light toward viewer).
-export function sunDirFromPhase(phase: number): THREE.Vector3 {
-  const theta = phase * 2 * Math.PI;
-  return new THREE.Vector3(Math.sin(theta), 0.1, -Math.cos(theta)).normalize();
-}
-
-// Earthshine irradiance for a phase, in the same units as SUN_INTENSITY —
-// the other half of the lighting model both views share. Earth is "full" as
-// seen from the Moon exactly when the Moon is new for us and dark when the
-// Moon is full, so this is the *unlit* fraction of the Moon's disc: bright
-// on a thin crescent, gone by full moon. Earth sits in the viewer's own
-// direction, which is where both views put this light.
-export function earthshineFromPhase(phase: number): number {
-  const unlitFraction = (1 + Math.cos(phase * 2 * Math.PI)) / 2;
-  return SUN_INTENSITY * EARTHSHINE * unlitFraction;
+// Earthshine irradiance for a sun direction, in the same units as
+// SUN_INTENSITY — the other half of the lighting model both views share.
+// Earth is "full" as seen from the Moon exactly when the Moon is new for us
+// and dark when the Moon is full, so this is the *unlit* fraction of the
+// Moon's disc: bright on a thin crescent, gone by full moon. Earth sits in the
+// viewer's own direction, which is where both views put this light.
+export function earthshineFromSun(sun: ViewDirection): number {
+  return (SUN_INTENSITY * EARTHSHINE * (1 - sun.z)) / 2;
 }
 
 // Linear-space, like every color three.js hands a shader (Color converts from
@@ -83,7 +73,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 irradiance = vec3(uSunIntensity * ndotl) + uEarthshineColor * uEarthshine * max(normal.z, 0.0);
     // Lambert BRDF, as MeshPhongMaterial computes it: albedo / π times the
     // light's irradiance. Same numbers as the detail view's two lights (see
-    // SUN_INTENSITY / earthshineFromPhase), so a thumbnail and the full view
+    // SUN_INTENSITY / earthshineFromSun), so a thumbnail and the full view
     // of one day agree.
     gl_FragColor = vec4(texColor * RECIPROCAL_PI_ * irradiance, 1.0);
     // Linear → the renderer's output color space. A ShaderMaterial bypasses
@@ -98,13 +88,13 @@ const FRAGMENT_SHADER = /* glsl */ `
 // involved, just a per-material sun-direction uniform — lets hundreds of
 // cells each show a different, correct terminator without touching
 // three.js's scene-light/light-count machinery.
-export function createMoonCellMaterial(colorMap: THREE.Texture, phase: number): THREE.ShaderMaterial {
+export function createMoonCellMaterial(colorMap: THREE.Texture, sun: ViewDirection): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       map: { value: colorMap },
-      uSunDir: { value: sunDirFromPhase(phase) },
+      uSunDir: { value: new THREE.Vector3(sun.x, sun.y, sun.z) },
       uSunIntensity: { value: SUN_INTENSITY },
-      uEarthshine: { value: earthshineFromPhase(phase) },
+      uEarthshine: { value: earthshineFromSun(sun) },
       uEarthshineColor: { value: earthshineColor() },
     },
     vertexShader: VERTEX_SHADER,

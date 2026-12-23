@@ -6,12 +6,16 @@ import {
   Observer,
   Equator,
   Horizon,
-  SiderealTime,
+  GeoVector,
+  RotateVector,
+  RotationAxis,
+  Rotation_HOR_EQJ,
   SearchRiseSet,
   SearchHourAngle,
   SearchMoonQuarter,
   NextMoonQuarter,
   HorizontalCoordinates,
+  Vector,
 } from "astronomy-engine";
 
 export interface ObserverCoords {
@@ -19,15 +23,25 @@ export interface ObserverCoords {
   lon: number;
 }
 
+// A unit vector on the Moon's disc as the viewer sees it, the Moon's north
+// pole up: x to the right, y up, z towards the viewer.
+export interface ViewDirection {
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface MoonVisual {
   phase: number;
+  sun: ViewDirection;
   illuminatedPercent: number;
   libLonRad: number;
   libLatRad: number;
 }
 
 export interface MoonState extends MoonVisual {
-  parallacticAngle: number;
+  // See zenithAngle; 0 without an observer, which leaves the pole up.
+  zenithAngle: number;
   horizon: HorizontalCoordinates | null;
   moonrise: Date | null;
   moonset: Date | null;
@@ -62,35 +76,63 @@ export function azimuthToCompass(deg: number): string {
   return COMPASS[Math.round(deg / 22.5) % 16]!;
 }
 
-// Angle between the sky's zenith direction and the Moon's north pole, as seen
-// by the observer — this is what actually tilts the crescent/terminator to
-// match how the Moon looks in the local sky, and depends on latitude + time.
-export function computeParallacticAngle(
-  date: Date,
-  observer: Observer,
-  ra: number,
-  dec: number
-): number {
-  const gastHours = SiderealTime(date);
-  const lstHours = ((gastHours + observer.longitude / 15) % 24 + 24) % 24;
-  const hourAngleDeg = (lstHours - ra) * 15;
-  const H = hourAngleDeg * (Math.PI / 180);
-  const lat = observer.latitude * (Math.PI / 180);
-  const decRad = dec * (Math.PI / 180);
-  return Math.atan2(
-    Math.sin(H),
-    Math.tan(lat) * Math.cos(decRad) - Math.sin(decRad) * Math.cos(H)
-  );
+function unit(v: Vector): Vector {
+  const length = v.Length();
+  return new Vector(v.x / length, v.y / length, v.z / length, v.t);
 }
 
-// Phase, illumination, and libration for a given moment — observer-independent,
+function cross(a: Vector, b: Vector): Vector {
+  return new Vector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.t);
+}
+
+function dot(a: Vector, b: Vector): number {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+// Expresses a J2000 direction the way someone looking at the Moon from
+// `moon`'s origin sees it, with the Moon's own north pole up.
+function asSeen(direction: Vector, moon: Vector, date: Date): ViewDirection {
+  const toViewer = unit(new Vector(-moon.x, -moon.y, -moon.z, moon.t));
+  const right = unit(cross(RotationAxis(Body.Moon, date).north, toViewer));
+  const up = cross(toViewer, right);
+  const d = unit(direction);
+  return { x: dot(d, right), y: dot(d, up), z: dot(d, toViewer) };
+}
+
+// Where sunlight comes from, which is what draws the terminator. Taken from
+// the bodies' real positions rather than from the phase alone: the Sun is up
+// to several degrees off the Moon's equator, and near new moon that decides
+// where on the limb the crescent sits.
+function sunFromMoon(date: Date): ViewDirection {
+  const moon = GeoVector(Body.Moon, date, false);
+  const sun = GeoVector(Body.Sun, date, false);
+  return asSeen(new Vector(sun.x - moon.x, sun.y - moon.y, sun.z - moon.z, sun.t), moon, date);
+}
+
+// How far the observer's zenith is from the Moon's north pole, in radians,
+// counter-clockwise on the disc: what tilts the crescent to match how it
+// hangs in the local sky. Not the textbook parallactic angle, which is
+// measured from the *celestial* pole — the Moon's own leans up to 25° off it.
+export function zenithAngle(date: Date, observer: Observer): number {
+  const moon = Equator(Body.Moon, date, observer, false, true).vec;
+  const up = RotateVector(Rotation_HOR_EQJ(date, observer), new Vector(0, 0, 1, moon.t));
+  const zenith = asSeen(up, moon, date);
+  return Math.atan2(-zenith.x, zenith.y);
+}
+
+// 0 = new, 0.5 = full, 1 = the next new.
+export function moonPhase(date: Date): number {
+  return MoonPhase(date) / 360;
+}
+
+// Phase, lighting, and libration for a given moment — observer-independent,
 // cheap enough to call for every cell in a full-year calendar grid.
 export function computeMoonVisual(date: Date): MoonVisual {
   const illum = Illumination(Body.Moon, date);
-  const phase = MoonPhase(date) / 360; // 0 = new, 0.5 = full, 1 = next new
   const lib = Libration(date);
   return {
-    phase,
+    phase: moonPhase(date),
+    sun: sunFromMoon(date),
     illuminatedPercent: Math.round(illum.phase_fraction * 100),
     libLonRad: lib.elon * (Math.PI / 180),
     libLatRad: lib.elat * (Math.PI / 180),
@@ -120,8 +162,8 @@ function computeRiseSet(date: Date, observer: Observer): RiseSet {
   };
 }
 
-// Adds observer-dependent data (horizon position, parallactic angle,
-// rise/set times) on top of computeMoonVisual — only needed for the
+// Adds observer-dependent data (horizon position, tilt, rise/set
+// times) on top of computeMoonVisual — only needed for the
 // single-moon detail view.
 export function computeMoonState(
   date: Date,
@@ -129,7 +171,7 @@ export function computeMoonState(
 ): MoonState {
   const visual = computeMoonVisual(date);
 
-  let parallacticAngle = 0;
+  let tilt = 0;
   let horizon: HorizontalCoordinates | null = null;
   let moonrise: Date | null = null;
   let moonset: Date | null = null;
@@ -137,11 +179,11 @@ export function computeMoonState(
     const observer = new Observer(observerCoords.lat, observerCoords.lon, 0);
     const eq = Equator(Body.Moon, date, observer, true, true);
     horizon = Horizon(date, observer, eq.ra, eq.dec, "normal");
-    parallacticAngle = computeParallacticAngle(date, observer, eq.ra, eq.dec);
+    tilt = zenithAngle(date, observer);
     ({ moonrise, moonset } = computeRiseSet(date, observer));
   }
 
-  return { ...visual, parallacticAngle, horizon, moonrise, moonset };
+  return { ...visual, zenithAngle: tilt, horizon, moonrise, moonset };
 }
 
 // When the Moon crosses the meridian — its highest point, so the best moment
