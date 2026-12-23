@@ -20,7 +20,7 @@ const EARTHSHINE_COLOR = 0xdfe9ff;
 // the shader below, so the same day is the same brightness in both — they sit
 // on screen one after the other during the open/close flight, and any mismatch
 // reads as the moon changing under you.
-export const SUN_INTENSITY = 1.6;
+export const SUN_INTENSITY = 2.9;
 
 // Earthshine irradiance for a sun direction, in the same units as
 // SUN_INTENSITY.
