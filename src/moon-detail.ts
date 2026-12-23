@@ -6,10 +6,10 @@ import {
   CAMERA_MOVED_EPSILON,
   DEFAULT_CAMERA_POSITION,
   DEFAULT_FOV,
-  DISPLACEMENT_SCALE,
   MAX_ZOOM_DISTANCE,
   MIN_ZOOM_DISTANCE,
   MOON_RADIUS,
+  MOON_RAISE,
   computeFov,
 } from "./detail-camera.js";
 import { blendAngle, easeInOutCubic } from "./easing.js";
@@ -19,10 +19,9 @@ import { createMoonFlight } from "./moon-flight.js";
 import { createMoonHud, type MoonHud } from "./moon-hud.js";
 import { setMoonRotation } from "./moon-orientation.js";
 import { createMoonReadout, momentFor } from "./moon-readout.js";
-import { earthshineFromSun, earthshineColor, SUN_INTENSITY } from "./moon-shader.js";
+import { createMoonDetailMaterial, setSun, updateDetailMaps } from "./moon-shader.js";
 import type { OrientationState } from "./orientation.js";
-import { getStarPatches } from "./star-field.js";
-import { getColorMap, getDisplacementMap } from "./textures.js";
+import { getDetailMaps, loadFineMaps } from "./textures.js";
 import type { LocationState, MoonOrigin, ViewInstance } from "./types.js";
 
 const REFRESH_INTERVAL_MS = 30000;
@@ -72,20 +71,9 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function createMoonMesh(): THREE.Mesh<THREE.SphereGeometry, THREE.MeshPhongMaterial> {
-  return new THREE.Mesh(
-    new THREE.SphereGeometry(MOON_RADIUS, 60, 60),
-    new THREE.MeshPhongMaterial({
-      color: 0xffffff,
-      map: getColorMap(),
-      displacementMap: getDisplacementMap(),
-      displacementScale: DISPLACEMENT_SCALE,
-      bumpMap: getDisplacementMap(),
-      bumpScale: 0.04,
-      reflectivity: 0,
-      shininess: 0,
-    })
-  );
+function createMoonMesh(): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> {
+  // Enough segments for the limb to stay round at full zoom.
+  return new THREE.Mesh(new THREE.SphereGeometry(MOON_RADIUS, 192, 96), createMoonDetailMaterial(getDetailMaps()));
 }
 
 // The single "moon as seen from here" 3D view. `live: true` (the "Today" nav
@@ -121,36 +109,11 @@ export function createMoonDetailView({
   const dateFormat = new Intl.DateTimeFormat(browserLang(locale), { year: "numeric", month: "long", day: "numeric" });
 
   const scene = new THREE.Scene();
-  // Far plane clears the star sphere (radius 800) even at maximum zoom-out;
-  // near plane is well inside the closest the camera can get.
-  const camera = new THREE.PerspectiveCamera(DEFAULT_FOV, 1, 1, 3000);
+  const camera = new THREE.PerspectiveCamera(DEFAULT_FOV, 1, 1, MAX_ZOOM_DISTANCE * 2);
   camera.position.copy(DEFAULT_CAMERA_POSITION);
 
   const moon = createMoonMesh();
   scene.add(moon);
-
-  // transparent purely so the star field can fade in behind the arriving
-  // moon — the grid it came from has no stars of its own.
-  const starsMaterial = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: 0.7,
-    sizeAttenuation: true,
-    transparent: true,
-  });
-  for (const patch of getStarPatches()) scene.add(new THREE.Points(patch, starsMaterial));
-
-  const sunLight = new THREE.DirectionalLight(0xffffff, SUN_INTENSITY);
-  scene.add(sunLight);
-
-  // Earthshine, replacing what was a dim HemisphereLight: light from the
-  // Earth, which from the Moon sits in the viewer's own direction — fixed at
-  // +z rather than following the orbiting camera, since that's where Earth
-  // is in this scene. Its intensity tracks the phase (earthshineFromSun,
-  // set per frame in update()), and the grid's cell shader applies the same
-  // term, so the night side of a given day matches in both views.
-  const earthLight = new THREE.DirectionalLight(earthshineColor(), 0);
-  earthLight.position.set(0, 0, 100);
-  scene.add(earthLight);
 
   let controls: OrbitControls | null = null;
   let hud: MoonHud | null = null;
@@ -168,6 +131,7 @@ export function createMoonDetailView({
   const roll = new THREE.Quaternion();
   const moonEuler = new THREE.Euler();
   const sun = new THREE.Vector3();
+  const viewer = new THREE.Vector3();
 
   const cell = from && !prefersReducedMotion() ? from : null;
   // The day as its grid cell drew it — at noon, while this view may be showing
@@ -176,7 +140,6 @@ export function createMoonDetailView({
     cell && date ? computeMoonVisual(localNoon(date.getFullYear(), date.getMonth(), date.getDate())) : null;
 
   function setFade(opacity: number | null) {
-    starsMaterial.opacity = opacity ?? 1;
     hud?.setOpacity(opacity);
   }
 
@@ -279,11 +242,8 @@ export function createMoonDetailView({
 
     // The one place the lighting is applied, so a blended sky and a plain
     // one can't diverge. The sun is rolled with the moon so the terminator
-    // turns with the surface; earthshine sits on the view axis itself and
-    // the roll leaves it where it is.
-    sun.normalize();
-    earthLight.intensity = earthshineFromSun(sun);
-    sunLight.position.copy(sun).applyQuaternion(roll).multiplyScalar(100);
+    // turns with the surface.
+    setSun(moon.material, sun.normalize().applyQuaternion(roll), viewer.copy(camera.position).normalize());
     moon.quaternion.setFromEuler(setMoonRotation(moonEuler, libLon, libLat)).premultiply(roll);
   }
 
@@ -326,6 +286,7 @@ export function createMoonDetailView({
         setFade(0);
       }
 
+      loadFineMaps();
       refresh();
       if (live) {
         startTicking();
@@ -338,8 +299,11 @@ export function createMoonDetailView({
       // Read before advancing: the frame a flight or step ends still has to
       // draw its final pose.
       const animating = flight.active || stepFrom !== null;
-      pose(current, flight.advance());
+      // Handing the GPU a bigger map takes it a moment, so one that arrives
+      // while something is moving waits for it to stop.
+      if (!animating && updateDetailMaps(moon.material, getDetailMaps())) dirty = true;
       controls!.update();
+      pose(current, flight.advance());
 
       // Covers rotation and zoom in one check — any real difference from
       // the default camera position (direction or distance) means there's
@@ -363,14 +327,14 @@ export function createMoonDetailView({
       flight.resize(width, height);
       camera.aspect = width / height;
       camera.fov = computeFov(camera.aspect);
-      camera.updateProjectionMatrix();
+      camera.setViewOffset(width, height, 0, height * MOON_RAISE, width, height);
       hud?.layout();
     },
 
     // Called by main.js when the nav arrows step a day while this view stays
     // mounted: recompute for the new date and ease across to it (see STEP_MS)
     // instead of tearing the view down and building another one, which cut
-    // between two skies — and rebuilt the star field underneath.
+    // between two skies.
     setDate(next: Date, nextTime: number | null) {
       flight.abandon();
       cellVisual = null;
@@ -400,9 +364,6 @@ export function createMoonDetailView({
       hud?.dispose();
       moon.geometry.dispose();
       moon.material.dispose();
-      // The star geometry is shared across views (getStarPatches) — only
-      // this view's material is ours to dispose.
-      starsMaterial.dispose();
     },
   };
 }

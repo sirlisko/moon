@@ -3,7 +3,8 @@ import {
   CAMERA_DEFAULT_DISTANCE,
   CAMERA_MOVED_EPSILON,
   DEFAULT_CAMERA_POSITION,
-  SILHOUETTE_RADIUS,
+  MOON_RADIUS,
+  MOON_RAISE,
 } from "./detail-camera.js";
 import { easeInOutCubic, easeOutCubic } from "./easing.js";
 import type { MoonOrigin } from "./types.js";
@@ -12,7 +13,7 @@ import type { MoonOrigin } from "./types.js";
 // own framing. The grid hands over the cell's on-screen circle (MoonOrigin)
 // and the moon starts there, so the two views read as one continuous object
 // instead of a cut; the fades bring in everything the grid had no
-// counterpart for (stars, HUD, back button).
+// counterpart for (HUD, back button).
 const TRANSITION_MS = 520;
 
 interface Pose {
@@ -82,8 +83,8 @@ export function createMoonFlight({
     const halfWidth = halfHeight * camera.aspect;
     return {
       x: ((origin.x / viewWidth) * 2 - 1) * halfWidth,
-      y: -((origin.y / viewHeight) * 2 - 1) * halfHeight,
-      scale: ((origin.radius / (viewHeight / 2)) * halfHeight) / SILHOUETTE_RADIUS,
+      y: -((origin.y / viewHeight + MOON_RAISE) * 2 - 1) * halfHeight,
+      scale: ((origin.radius / (viewHeight / 2)) * halfHeight) / MOON_RADIUS,
     };
   }
 

@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "print:moon": "node scripts/print-moon/index.ts",
     "test": "playwright test",
     "test:unit": "vitest run"
   },

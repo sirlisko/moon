@@ -55,11 +55,42 @@ test("the Moon is drawn again after the browser takes the GPU away and gives it 
   await expect.poll(() => page.evaluate(() => window.__redrawn)).toBe(true);
 });
 
-test("the Moon's image is fetched once, and its relief only after it", async ({ page }) => {
+// Every Moon map asked for or received from here on, in order.
+function watchMaps(page) {
   const events = [];
-  const nameOf = (request) => request.url().match(/lroc_color|ldem/)?.[0];
+  const nameOf = (request) => request.url().match(/(lroc_color|relief|shadows)_\dk/)?.[0];
   page.on("request", (request) => nameOf(request) && events.push(`${nameOf(request)} asked`));
   page.on("requestfinished", (request) => nameOf(request) && events.push(`${nameOf(request)} arrived`));
+  return events;
+}
+
+const LIGHT_MAPS = ["lroc_color_2k asked", "lroc_color_2k arrived", "relief_1k asked", "relief_1k arrived"];
+
+test("the Moon's image is fetched once, its relief only after it, and the fine maps last", async ({ page }) => {
+  const events = watchMaps(page);
   await page.goto("/");
-  await expect.poll(() => events).toEqual(["lroc_color asked", "lroc_color arrived", "ldem asked", "ldem arrived"]);
+  await expect.poll(() => events.length).toBe(10);
+  expect(events.slice(0, 7)).toEqual([...LIGHT_MAPS, "lroc_color_4k asked", "relief_4k asked", "shadows_2k asked"]);
+  expect(events.slice(7).sort()).toEqual(["lroc_color_4k arrived", "relief_4k arrived", "shadows_2k arrived"]);
+});
+
+test("a calendar leaves the fine maps for when a day is opened", async ({ page }) => {
+  const events = watchMaps(page);
+  await page.goto("/?view=month&year=2026&month=12");
+  await expect.poll(() => events).toEqual(LIGHT_MAPS);
+  await page.waitForTimeout(300);
+  expect(events).toEqual(LIGHT_MAPS);
+  await page.click('button[data-view="today"]');
+  await expect.poll(() => events).toContain("relief_4k arrived");
+});
+
+test("saving data keeps to the light maps", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "connection", { get: () => ({ saveData: true }) });
+  });
+  const events = watchMaps(page);
+  await page.goto("/");
+  await expect.poll(() => events).toEqual(LIGHT_MAPS);
+  await page.waitForTimeout(300);
+  expect(events).toEqual(LIGHT_MAPS);
 });
