@@ -100,14 +100,10 @@ const FRAGMENT_SHADER = /* glsl */ `
 
     // How much of the Sun shows from this ground, 0 to 1. See SHADOW_MAP.
     float sunVisibility(vec3 ground, vec3 east) {
-      float column = (vUv.x - 0.5) * ${glsl(360 / (2 * SHADOW_MAP.edgeLongitude))} + 0.5;
-      float across = clamp(column, 0.001, 0.999) * 0.5;
-      float morning = texture2D(uShadows, vec2(across, vUv.y)).r;
-      float evening = texture2D(uShadows, vec2(across + 0.5, vUv.y)).r;
+      float morning = texture2D(uShadows, vec2(vUv.x, 0.5 + 0.5 * max(vUv.y, 0.001))).r;
+      float evening = texture2D(uShadows, vec2(vUv.x, 0.5 * min(vUv.y, 0.999))).r;
       float stored = mix(evening, morning, smoothstep(-0.1, 0.1, dot(east, uSunDir)));
       float lowest = mix(${glsl(SHADOW_MAP.minAltitude)}, ${glsl(SHADOW_MAP.maxAltitude)}, stored);
-      // The far side, for whoever turns the Moon round, has none.
-      lowest *= step(abs(column - 0.5), 0.5);
       float altitude = degrees(asin(clamp(dot(ground, uSunDir), -1.0, 1.0)));
       // The Sun is half a degree across, but near the edge of the disc a
       // single pixel spans more than that.

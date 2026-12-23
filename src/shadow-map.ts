@@ -5,10 +5,8 @@
 // evening. In degrees above level ground, and negative on peaks, which see the
 // Sun when the plains don't.
 //
-// Mornings are the left half of the image and evenings the right, each covering
-// the side we see, plus the bit that libration brings round.
+// Two maps of the whole Moon: mornings above, evenings below.
 export const SHADOW_MAP = {
-  edgeLongitude: 100,
   minAltitude: -6,
   maxAltitude: 26,
 };

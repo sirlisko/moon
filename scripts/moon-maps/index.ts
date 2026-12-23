@@ -20,12 +20,11 @@ function writeRelief(source: string, width: number, path: string) {
 }
 
 // Drawn twice as big, for the edges of the shadows to come out smooth.
-async function writeShadows(width: number, path: string) {
-  const height = width / 2;
-  const job: ShadowJob = { width: width * 2, height: height * 2, elevation: await loadMap(SMALL_ELEVATION_SOURCE) };
+async function writeShadows(size: number, path: string) {
+  const job: ShadowJob = { width: size * 2, height: size * 2, elevation: await loadMap(SMALL_ELEVATION_SOURCE) };
   const shadows = await runRowWorkers(new URL("./shadows-worker.ts", import.meta.url), job, job.height, job.width);
   const raw = ["-size", `${job.width}x${job.height}`, "-depth", "8", "gray:-"];
-  magick([...raw, "-resize", `${width}x${height}`, "-quality", "65", path], shadows);
+  magick([...raw, "-resize", `${size}x${size}`, "-quality", "40", path], shadows);
 }
 
 const [color, elevation] = await Promise.all([

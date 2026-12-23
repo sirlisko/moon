@@ -45,13 +45,13 @@ export function sunriseAltitude(
 // Draws the image SHADOW_MAP describes, one grey byte per pixel.
 export function createShadowDrawer({ width, height, elevation }: ShadowJob): (row: number, out: Uint8Array) => void {
   const terrain = createTerrain(elevation, 0, 0);
-  const { edgeLongitude, minAltitude, maxAltitude } = SHADOW_MAP;
-  const half = width / 2;
+  const { minAltitude, maxAltitude } = SHADOW_MAP;
+  const half = height / 2;
   return (row, out) => {
-    const lat = (0.5 - (row + 0.5) / height) * 180;
+    const lat = (0.5 - ((row % half) + 0.5) / half) * 180;
     for (let column = 0; column < width; column++) {
-      const lon = (((column % half) + 0.5) / half - 0.5) * 2 * edgeLongitude;
-      const altitude = sunriseAltitude(terrain, lon, lat, column < half ? "morning" : "evening");
+      const lon = ((column + 0.5) / width - 0.5) * 360;
+      const altitude = sunriseAltitude(terrain, lon, lat, row < half ? "morning" : "evening");
       out[row * width + column] = Math.round(((altitude - minAltitude) / (maxAltitude - minAltitude)) * 255);
     }
   };
