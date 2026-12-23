@@ -60,8 +60,9 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
     const next = nextPrincipalPhase(after);
     const name = next.kind === "full" ? ui.fullMoon : ui.newMoon;
     const days = calendarDaysBetween(after, next.time);
-    if (days === 0) return `${name} ${ui.at(timeFormat.format(next.time))}`;
-    if (days === 1 && live) return `${name} ${ui.tomorrow}`;
+    const time = ui.at(timeFormat.format(next.time));
+    if (days === 0) return `${name} ${time}`;
+    if (days === 1 && live) return `${name} ${ui.tomorrow} ${time}`;
     return `${name} ${ui.inDays(days)} · ${phaseDayFormat.format(next.time)}`;
   }
 
