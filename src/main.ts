@@ -65,6 +65,13 @@ onTextureLoad(() => {
   needsRender = true;
 });
 
+// The browser can take the GPU away from a page (a backgrounded phone tab, a
+// driver reset). three.js sets itself up again when it comes back, but on a
+// blank canvas, and nothing on screen has changed to ask for a frame.
+canvas.addEventListener("webglcontextrestored", () => {
+  needsRender = true;
+});
+
 // Appended to the body further down, after the nav and icon cluster, so tab
 // order follows the visual order rather than starting on the HUD button.
 const viewContainer = document.createElement("div");
