@@ -9,6 +9,7 @@ import {
   MAX_ZOOM_DISTANCE,
   MIN_ZOOM_DISTANCE,
   MOON_RADIUS,
+  MOON_RAISE,
   computeFov,
 } from "./detail-camera.js";
 import { blendAngle, easeInOutCubic } from "./easing.js";
@@ -325,7 +326,7 @@ export function createMoonDetailView({
       flight.resize(width, height);
       camera.aspect = width / height;
       camera.fov = computeFov(camera.aspect);
-      camera.updateProjectionMatrix();
+      camera.setViewOffset(width, height, 0, height * MOON_RAISE, width, height);
       hud?.layout();
     },
 

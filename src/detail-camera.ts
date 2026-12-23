@@ -19,6 +19,9 @@ const MOON_FILL = 0.52;
 export const DEFAULT_FOV = THREE.MathUtils.radToDeg(
   2 * Math.atan(MOON_RADIUS / (MOON_FILL * CAMERA_DEFAULT_DISTANCE))
 );
+// How far above the middle of the screen the Moon sits, as a fraction of its
+// height: the readout below takes more room than the nav above.
+export const MOON_RAISE = 0.06;
 // Zoom range, as multiples of the default distance: the same 2× in / 4× out
 // as before. Nothing can reach the surface from here, but the clamp still
 // keeps zoom from overshooting into "Moon fills everything" / "Moon is a

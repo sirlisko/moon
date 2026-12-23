@@ -3,7 +3,6 @@ import type { MoonState, ObserverCoords, PrincipalPhase } from "./astronomy.js";
 import { fullMoonNotes } from "./full-moons.js";
 import { browserLang } from "./locales/browser-lang.js";
 import type { Locale } from "./locales/index.js";
-import { capitalize } from "./locales/text.js";
 import { locationBlockedMessage } from "./location.js";
 import type { LocationStatus } from "./types.js";
 
@@ -134,9 +133,8 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
         below.push([riseAndSet(state), distance].filter(Boolean).join(" · "));
         below.push(position(state.horizon, moment));
       } else {
-        below.push(distance);
         below.push(locationProblem(status));
-        if (!live) below.push(capitalize(ui.at(timeFormat.format(moment.at))));
+        below.push(live ? distance : `${distance} · ${ui.at(timeFormat.format(moment.at))}`);
       }
       return {
         above: [phase(state), nextPhase(moment.at)],

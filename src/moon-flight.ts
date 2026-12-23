@@ -4,6 +4,7 @@ import {
   CAMERA_MOVED_EPSILON,
   DEFAULT_CAMERA_POSITION,
   MOON_RADIUS,
+  MOON_RAISE,
 } from "./detail-camera.js";
 import { easeInOutCubic, easeOutCubic } from "./easing.js";
 import type { MoonOrigin } from "./types.js";
@@ -82,7 +83,7 @@ export function createMoonFlight({
     const halfWidth = halfHeight * camera.aspect;
     return {
       x: ((origin.x / viewWidth) * 2 - 1) * halfWidth,
-      y: -((origin.y / viewHeight) * 2 - 1) * halfHeight,
+      y: -((origin.y / viewHeight + MOON_RAISE) * 2 - 1) * halfHeight,
       scale: ((origin.radius / (viewHeight / 2)) * halfHeight) / MOON_RADIUS,
     };
   }
