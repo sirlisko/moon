@@ -3,7 +3,7 @@ import "./style.css";
 import * as THREE from "three";
 import { createMoonDetailView } from "./moon-detail.js";
 import { createMoonGridView } from "./moon-grid.js";
-import { getColorMap, getDisplacementMap, onColorMapReady, onTextureLoad } from "./textures.js";
+import { getColorMap, loadLightRelief, onColorMapReady, onTextureLoad } from "./textures.js";
 import { createLocationState } from "./location.js";
 import { createOrientationState } from "./orientation.js";
 import { syncUrl, setViewFromUrl, viewPath, type HistoryMode } from "./url-state.js";
@@ -85,12 +85,10 @@ viewContainer.id = "view-overlay";
 // and cover the gap with a loading indicator instead of a flash of
 // default-gray moon on a slow connection.
 getColorMap();
-// The displacement map is only used by the detail view, so it used to start
-// downloading at the exact moment a day was opened — i.e. during the flight
-// out of the calendar cell, which is the one moment that needs a steady frame
-// rate. Kicked off here instead; the loading overlay below still waits only
-// on the (visually dominant) color map.
-getDisplacementMap();
+// Only the detail view uses the relief, but it's small, and this way a day
+// opened from the calendar already has some. The loading overlay below still
+// waits only on the (visually dominant) color map.
+loadLightRelief();
 const loadingOverlay = document.createElement("div");
 loadingOverlay.id = "loading-overlay";
 loadingOverlay.textContent = ui.loading;

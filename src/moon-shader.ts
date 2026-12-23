@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { ViewDirection } from "./astronomy.js";
+import type { DetailMaps } from "./textures.js";
 
 // Earthshine — sunlight bounced off the Earth onto the Moon's night side,
 // the real "old moon in the new moon's arms". It replaces what used to be a
@@ -15,15 +16,14 @@ const EARTHSHINE = 0.03;
 // Earth is blue-white, and the Da Vinci glow reads faintly cool.
 const EARTHSHINE_COLOR = 0xdfe9ff;
 
-// Irradiance of the detail view's DirectionalLight, which imports this: the
-// cell shader below reproduces that light's Lambert response exactly, so the
-// same day is the same brightness as a calendar thumbnail and as the full
-// view — they sit on screen one after the other during the open/close
-// flight, and any mismatch reads as the moon changing under you.
+// Irradiance of sunlight. The calendar's thumbnails and the detail view share
+// the shader below, so the same day is the same brightness in both — they sit
+// on screen one after the other during the open/close flight, and any mismatch
+// reads as the moon changing under you.
 export const SUN_INTENSITY = 1.6;
 
 // Earthshine irradiance for a sun direction, in the same units as
-// SUN_INTENSITY — the other half of the lighting model both views share.
+// SUN_INTENSITY.
 // Earth is "full" as seen from the Moon exactly when the Moon is new for us
 // and dark when the Moon is full, so this is the *unlit* fraction of the
 // Moon's disc: bright on a thin crescent, gone by full moon. Earth sits in the
@@ -33,8 +33,7 @@ export function earthshineFromSun(sun: ViewDirection): number {
 }
 
 // Linear-space, like every color three.js hands a shader (Color converts from
-// sRGB on construction), so the cell shader and the detail view's own
-// earthshine light are tinted identically.
+// sRGB on construction).
 export function earthshineColor(): THREE.Color {
   return new THREE.Color(EARTHSHINE_COLOR);
 }
@@ -42,8 +41,15 @@ export function earthshineColor(): THREE.Color {
 const VERTEX_SHADER = /* glsl */ `
   varying vec3 vWorldNormal;
   varying vec2 vUv;
+  #ifdef RELIEF
+    varying vec3 vWorldEast;
+  #endif
   void main() {
     vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    #ifdef RELIEF
+      // Along the sphere's parallels, the way its texture runs.
+      vWorldEast = mat3(modelMatrix) * vec3(normal.z, 0.0, -normal.x);
+    #endif
     vUv = uv;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
@@ -57,47 +63,80 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uEarthshineColor;
   varying vec3 vWorldNormal;
   varying vec2 vUv;
+  #ifdef RELIEF
+    uniform sampler2D uRelief;
+    varying vec3 vWorldEast;
+  #endif
   // three.js only defines this inside its own <common> chunk, which a
   // ShaderMaterial doesn't pull in.
   const float RECIPROCAL_PI_ = 0.3183098862;
   void main() {
     vec3 normal = normalize(vWorldNormal);
     // The color map is flagged SRGBColorSpace, so this sample is already
-    // decoded to linear light — which is the space the lighting below (and
-    // MeshPhongMaterial's, in the detail view) works in.
+    // decoded to linear light — which is the space the lighting below works in.
     vec3 texColor = texture2D(map, vUv).rgb;
-    float ndotl = max(dot(normal, uSunDir), 0.0);
-    // Earth is in the viewer's direction, and the cell camera is orthographic
-    // down -Z, so the view direction is the constant (0, 0, 1) — earthshine
-    // is simply strongest face-on and falls away towards the limb.
+    float daylight = 1.0;
+    #ifdef RELIEF
+      // Nothing here casts a shadow, so without this the slopes facing the Sun
+      // would stay lit well into the night.
+      daylight = smoothstep(-0.02, 0.06, dot(normal, uSunDir));
+      vec3 east = normalize(vWorldEast);
+      vec3 slope = texture2D(uRelief, vUv).xyz * 2.0 - 1.0;
+      normal = normalize(slope.x * east + slope.y * cross(normal, east) + slope.z * normal);
+    #endif
+    float ndotl = max(dot(normal, uSunDir), 0.0) * daylight;
+    // Earth is at +z, where the viewer starts out, and stays there when the
+    // detail view's camera orbits — earthshine is simply strongest face-on and
+    // falls away towards the limb.
     vec3 irradiance = vec3(uSunIntensity * ndotl) + uEarthshineColor * uEarthshine * max(normal.z, 0.0);
-    // Lambert BRDF, as MeshPhongMaterial computes it: albedo / π times the
-    // light's irradiance. Same numbers as the detail view's two lights (see
-    // SUN_INTENSITY / earthshineFromSun), so a thumbnail and the full view
-    // of one day agree.
+    // Lambert BRDF: albedo / π times the light's irradiance.
     gl_FragColor = vec4(texColor * RECIPROCAL_PI_ * irradiance, 1.0);
     // Linear → the renderer's output color space. A ShaderMaterial bypasses
-    // the encoding the built-in materials get, and writing linear values
-    // straight out is what made these cells read darker and harsher-edged
-    // than the same moon in the detail view.
+    // the encoding the built-in materials get.
     #include <colorspace_fragment>
   }
 `;
 
-// A lightweight, self-lit material for grid-cell thumbnails: no scene lights
-// involved, just a per-material sun-direction uniform — lets hundreds of
-// cells each show a different, correct terminator without touching
-// three.js's scene-light/light-count machinery.
-export function createMoonCellMaterial(colorMap: THREE.Texture, sun: ViewDirection): THREE.ShaderMaterial {
+// A self-lit material: no scene lights involved, just a per-material sun
+// direction — which lets hundreds of cells each show a different, correct
+// terminator without touching three.js's scene-light machinery.
+function createMoonMaterial(maps: { color: THREE.Texture; relief?: THREE.Texture }): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
+    defines: maps.relief ? { RELIEF: "" } : {},
     uniforms: {
-      map: { value: colorMap },
-      uSunDir: { value: new THREE.Vector3(sun.x, sun.y, sun.z) },
+      map: { value: maps.color },
+      uRelief: { value: maps.relief ?? null },
+      uSunDir: { value: new THREE.Vector3() },
       uSunIntensity: { value: SUN_INTENSITY },
-      uEarthshine: { value: earthshineFromSun(sun) },
+      uEarthshine: { value: 0 },
       uEarthshineColor: { value: earthshineColor() },
     },
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
   });
+}
+
+// `sun` in world space, and of unit length.
+export function setSun(material: THREE.ShaderMaterial, sun: ViewDirection): void {
+  material.uniforms.uSunDir!.value.set(sun.x, sun.y, sun.z);
+  material.uniforms.uEarthshine!.value = earthshineFromSun(sun);
+}
+
+export function createMoonCellMaterial(color: THREE.Texture, sun: ViewDirection): THREE.ShaderMaterial {
+  const material = createMoonMaterial({ color });
+  setSun(material, sun);
+  return material;
+}
+
+export function createMoonDetailMaterial(maps: DetailMaps): THREE.ShaderMaterial {
+  return createMoonMaterial(maps);
+}
+
+// One map per call, for each to reach the GPU in a frame of its own. Returns
+// whether there was one to change.
+export function updateDetailMaps({ uniforms }: THREE.ShaderMaterial, { color, relief }: DetailMaps): boolean {
+  if (uniforms.map!.value !== color) uniforms.map!.value = color;
+  else if (uniforms.uRelief!.value !== relief) uniforms.uRelief!.value = relief;
+  else return false;
+  return true;
 }

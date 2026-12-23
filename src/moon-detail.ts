@@ -6,7 +6,6 @@ import {
   CAMERA_MOVED_EPSILON,
   DEFAULT_CAMERA_POSITION,
   DEFAULT_FOV,
-  DISPLACEMENT_SCALE,
   MAX_ZOOM_DISTANCE,
   MIN_ZOOM_DISTANCE,
   MOON_RADIUS,
@@ -19,10 +18,10 @@ import { createMoonFlight } from "./moon-flight.js";
 import { createMoonHud, type MoonHud } from "./moon-hud.js";
 import { setMoonRotation } from "./moon-orientation.js";
 import { createMoonReadout, momentFor } from "./moon-readout.js";
-import { earthshineFromSun, earthshineColor, SUN_INTENSITY } from "./moon-shader.js";
+import { createMoonDetailMaterial, setSun, updateDetailMaps } from "./moon-shader.js";
 import type { OrientationState } from "./orientation.js";
 import { getStarPatches } from "./star-field.js";
-import { getColorMap, getDisplacementMap } from "./textures.js";
+import { getDetailMaps, loadFineMaps } from "./textures.js";
 import type { LocationState, MoonOrigin, ViewInstance } from "./types.js";
 
 const REFRESH_INTERVAL_MS = 30000;
@@ -72,20 +71,9 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function createMoonMesh(): THREE.Mesh<THREE.SphereGeometry, THREE.MeshPhongMaterial> {
-  return new THREE.Mesh(
-    new THREE.SphereGeometry(MOON_RADIUS, 60, 60),
-    new THREE.MeshPhongMaterial({
-      color: 0xffffff,
-      map: getColorMap(),
-      displacementMap: getDisplacementMap(),
-      displacementScale: DISPLACEMENT_SCALE,
-      bumpMap: getDisplacementMap(),
-      bumpScale: 0.04,
-      reflectivity: 0,
-      shininess: 0,
-    })
-  );
+function createMoonMesh(): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> {
+  // Enough segments for the limb to stay round at full zoom.
+  return new THREE.Mesh(new THREE.SphereGeometry(MOON_RADIUS, 192, 96), createMoonDetailMaterial(getDetailMaps()));
 }
 
 // The single "moon as seen from here" 3D view. `live: true` (the "Today" nav
@@ -138,19 +126,6 @@ export function createMoonDetailView({
     transparent: true,
   });
   for (const patch of getStarPatches()) scene.add(new THREE.Points(patch, starsMaterial));
-
-  const sunLight = new THREE.DirectionalLight(0xffffff, SUN_INTENSITY);
-  scene.add(sunLight);
-
-  // Earthshine, replacing what was a dim HemisphereLight: light from the
-  // Earth, which from the Moon sits in the viewer's own direction — fixed at
-  // +z rather than following the orbiting camera, since that's where Earth
-  // is in this scene. Its intensity tracks the phase (earthshineFromSun,
-  // set per frame in update()), and the grid's cell shader applies the same
-  // term, so the night side of a given day matches in both views.
-  const earthLight = new THREE.DirectionalLight(earthshineColor(), 0);
-  earthLight.position.set(0, 0, 100);
-  scene.add(earthLight);
 
   let controls: OrbitControls | null = null;
   let hud: MoonHud | null = null;
@@ -279,11 +254,8 @@ export function createMoonDetailView({
 
     // The one place the lighting is applied, so a blended sky and a plain
     // one can't diverge. The sun is rolled with the moon so the terminator
-    // turns with the surface; earthshine sits on the view axis itself and
-    // the roll leaves it where it is.
-    sun.normalize();
-    earthLight.intensity = earthshineFromSun(sun);
-    sunLight.position.copy(sun).applyQuaternion(roll).multiplyScalar(100);
+    // turns with the surface.
+    setSun(moon.material, sun.normalize().applyQuaternion(roll));
     moon.quaternion.setFromEuler(setMoonRotation(moonEuler, libLon, libLat)).premultiply(roll);
   }
 
@@ -326,6 +298,7 @@ export function createMoonDetailView({
         setFade(0);
       }
 
+      loadFineMaps();
       refresh();
       if (live) {
         startTicking();
@@ -338,6 +311,9 @@ export function createMoonDetailView({
       // Read before advancing: the frame a flight or step ends still has to
       // draw its final pose.
       const animating = flight.active || stepFrom !== null;
+      // Handing the GPU a bigger map takes it a moment, so one that arrives
+      // while something is moving waits for it to stop.
+      if (!animating && updateDetailMaps(moon.material, getDetailMaps())) dirty = true;
       pose(current, flight.advance());
       controls!.update();
 

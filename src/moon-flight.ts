@@ -3,7 +3,7 @@ import {
   CAMERA_DEFAULT_DISTANCE,
   CAMERA_MOVED_EPSILON,
   DEFAULT_CAMERA_POSITION,
-  SILHOUETTE_RADIUS,
+  MOON_RADIUS,
 } from "./detail-camera.js";
 import { easeInOutCubic, easeOutCubic } from "./easing.js";
 import type { MoonOrigin } from "./types.js";
@@ -83,7 +83,7 @@ export function createMoonFlight({
     return {
       x: ((origin.x / viewWidth) * 2 - 1) * halfWidth,
       y: -((origin.y / viewHeight) * 2 - 1) * halfHeight,
-      scale: ((origin.radius / (viewHeight / 2)) * halfHeight) / SILHOUETTE_RADIUS,
+      scale: ((origin.radius / (viewHeight / 2)) * halfHeight) / MOON_RADIUS,
     };
   }
 
