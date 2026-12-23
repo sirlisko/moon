@@ -20,7 +20,7 @@ const EARTHSHINE_COLOR = 0xdfe9ff;
 // the shader below, so the same day is the same brightness in both — they sit
 // on screen one after the other during the open/close flight, and any mismatch
 // reads as the moon changing under you.
-export const SUN_INTENSITY = 2.9;
+export const SUN_INTENSITY = 4.2;
 
 // Earthshine irradiance for a sun direction, in the same units as
 // SUN_INTENSITY.
@@ -36,10 +36,13 @@ export function earthshineFromSun(sun: ViewDirection): number {
 // (Lambert), 0 to 1. Dust sends light back where it came from, so a full Moon
 // is as bright at its edge as in the middle, instead of shaded like a ball.
 // McEwen's lunar-Lambert fit to the real Moon, by the angle between the Sun
-// and the Earth as seen from there.
+// and the Earth as seen from there — up to a limit, since all of it made the
+// full Moon's edge brighter than its middle, where photographs have it dimmer.
+const MOST_SCATTER = 0.5;
 export function lunarScatter(sun: ViewDirection): number {
   const degrees = (Math.acos(Math.max(-1, Math.min(1, sun.z))) * 180) / Math.PI;
-  return Math.max(0, 1 - 0.019 * degrees + 0.242e-3 * degrees ** 2 - 1.46e-6 * degrees ** 3);
+  const fit = 1 - 0.019 * degrees + 0.242e-3 * degrees ** 2 - 1.46e-6 * degrees ** 3;
+  return Math.max(0, Math.min(MOST_SCATTER, fit));
 }
 
 // Linear-space, like every color three.js hands a shader (Color converts from
@@ -84,16 +87,22 @@ const FRAGMENT_SHADER = /* glsl */ `
   // three.js only defines this inside its own <common> chunk, which a
   // ShaderMaterial doesn't pull in.
   const float RECIPROCAL_PI_ = 0.3183098862;
+  // Tones NASA's color map like photographs of the Moon and NASA's own renders:
+  // calmer colors, darker seas against the highlands, and a little warmth.
+  vec3 tone(vec3 albedo) {
+    float grey = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+    return pow(mix(vec3(grey), albedo, 0.45), vec3(1.25)) * vec3(1.03, 1.0, 0.97);
+  }
   void main() {
     vec3 normal = normalize(vWorldNormal);
     // The color map is flagged SRGBColorSpace, so this sample is already
     // decoded to linear light — which is the space the lighting below works in.
-    vec3 texColor = texture2D(map, vUv).rgb;
+    vec3 texColor = tone(texture2D(map, vUv).rgb);
     float daylight = 1.0;
     #ifdef RELIEF
       // Nothing here casts a shadow, so without this the slopes facing the Sun
       // would stay lit well into the night.
-      daylight = smoothstep(-0.02, 0.06, dot(normal, uSunDir));
+      daylight = smoothstep(-0.01, 0.02, dot(normal, uSunDir));
       vec3 east = normalize(vWorldEast);
       vec3 slope = texture2D(uRelief, vUv).xyz * 2.0 - 1.0;
       normal = normalize(slope.x * east + slope.y * cross(normal, east) + slope.z * normal);
