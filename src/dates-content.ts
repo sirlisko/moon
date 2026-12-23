@@ -28,6 +28,8 @@ function phaseTimeFormatter(locale: Locale, timeZone: string): (date: Date) => s
   };
 }
 
+// The links to days are nofollow because a crawler gets the month's page from
+// each, and there are several times more of them than of real pages.
 function phaseList(locale: Locale, events: PhaseEvent[], timeZone: string): string {
   const format = phaseTimeFormatter(locale, timeZone);
   const items = events.map((e) => {
@@ -35,7 +37,7 @@ function phaseList(locale: Locale, events: PhaseEvent[], timeZone: string): stri
     const route = zonedDate(e.time, timeZone);
     return (
       `<li class="phase-${e.quarter}"><a href="${escapeHtml(dayPath(locale, route))}"` +
-      ` data-year="${route.year}" data-month="${route.month0}" data-day="${route.day}">` +
+      ` data-year="${route.year}" data-month="${route.month0}" data-day="${route.day}" rel="nofollow">` +
       `<span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
       `<time datetime="${e.time.toISOString()}">${escapeHtml(format(e.time))}</time>` +
       (notes && `<span class="phase-notes">${escapeHtml(notes)}</span>`) +

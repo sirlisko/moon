@@ -100,6 +100,7 @@ test.describe("in another time zone", () => {
     const panel = page.locator("#dates-panel");
     await expect(panel.locator(".phase-0 time")).toHaveText("jue 7 de enero, 14:25 h");
     await expect(panel.locator(".phase-0 a")).toHaveAttribute("href", "/fases-de-la-luna/2027/enero/7/");
+    await expect(panel.locator(".phase-0 a")).toHaveAttribute("rel", "nofollow");
     await expect(panel.locator(".dates-note")).toHaveText("Horas en tu zona horaria (Mexico City).");
   });
 });
