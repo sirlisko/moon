@@ -15,8 +15,10 @@
 
   <!-- The color map is the largest asset and the one the loading overlay waits
        on. Without this it can only start downloading after the JS bundle has
-       parsed; preloading gets it onto the wire in parallel with the module. -->
-  <link rel="preload" as="image" href="/lroc_color_2k.webp" type="image/webp" fetchpriority="high" />
+       parsed; preloading gets it onto the wire in parallel with the module.
+       `crossorigin` because three.js asks for it that way: without it the
+       browser takes the two for different requests, and the Moon waits. -->
+  <link rel="preload" as="image" href="/lroc_color_2k.webp" type="image/webp" fetchpriority="high" crossorigin />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Moon by sirlisko" />
