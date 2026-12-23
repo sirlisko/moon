@@ -66,3 +66,24 @@ test("the browser's Back returns to the calendar a day was opened from", async (
   await page.goBack();
   await expect(page.locator('button[data-view="today"]')).toHaveClass(/active/);
 });
+
+test("back sits level with the icons where it fits, and below the nav where it doesn't", async ({ page }) => {
+  const box = (selector) => page.locator(selector).boundingBox();
+  const middle = ({ y, height }) => y + height / 2;
+  await page.goto("/moon-phases/2026/september/24/");
+
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect
+      .poll(async () => Math.abs(middle(await box(".back-button")) - middle(await box("#chrome-buttons"))))
+      .toBeLessThan(1);
+  }
+
+  await page.setViewportSize({ width: 800, height: 800 });
+  await expect
+    .poll(async () => {
+      const nav = await box("#app-nav");
+      return (await box(".back-button")).y - (nav.y + nav.height);
+    })
+    .toBeGreaterThan(0);
+});

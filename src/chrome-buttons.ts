@@ -2,6 +2,7 @@ import { icon } from "./icons.js";
 import { track } from "./analytics.js";
 import type { Locale } from "./locales/index.js";
 import { createShareButton } from "./share-button.js";
+import type { IconRow } from "./types.js";
 
 const RINGS_STORAGE_KEY = "moon:showRings"; // off by default — a cleaner-looking grid — remembered across visits
 const CALENDAR_STORAGE_KEY = "moon:calendarMode"; // on by default — remembered across visits, opt-out via the toggle
@@ -21,7 +22,7 @@ export interface ChromeButtons {
   datesButton: HTMLButtonElement;
   layoutChromeButtons: () => void;
   getTopInset: () => number;
-  getIconRow: () => DOMRect | null;
+  getIconRow: () => IconRow;
   getShowRings: () => boolean;
   getCalendarMode: () => boolean;
 }
@@ -66,10 +67,9 @@ export function createChromeButtons({
     if (droppedBelowNav) chromeButtons.style.top = `${navRect.bottom + 12}px`;
   }
 
-  // The icon cluster's box while it sits on a row of its own under the nav
-  // (a phone), whose left side is otherwise empty; null when it's beside it.
-  function getIconRow() {
-    return droppedBelowNav ? chromeButtons.getBoundingClientRect() : null;
+  function getIconRow(): IconRow {
+    const { top, height, left } = chromeButtons.getBoundingClientRect();
+    return { top, height, freeUntil: droppedBelowNav ? left : nav.getBoundingClientRect().left };
   }
   window.addEventListener("resize", layoutChromeButtons);
 

@@ -22,7 +22,7 @@ import { createMoonReadout, momentFor } from "./moon-readout.js";
 import { createMoonDetailMaterial, setSun, updateDetailMaps } from "./moon-shader.js";
 import type { OrientationState } from "./orientation.js";
 import { getDetailMaps, loadFineMaps } from "./textures.js";
-import type { LocationState, MoonOrigin, ViewInstance } from "./types.js";
+import type { IconRow, LocationState, MoonOrigin, ViewInstance } from "./types.js";
 
 const REFRESH_INTERVAL_MS = 30000;
 // Stepping a day with the nav arrows keeps this view mounted and eases the
@@ -64,7 +64,7 @@ export interface MoonDetailViewOptions {
   announce?: (text: string) => void;
   // Where the HUD can sit around the nav (see MoonHudOptions).
   getTopInset?: () => number;
-  getIconRow?: () => DOMRect | null;
+  getIconRow?: () => IconRow;
 }
 
 function prefersReducedMotion(): boolean {

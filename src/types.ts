@@ -24,6 +24,14 @@ export interface MoonOrigin {
   radius: number;
 }
 
+// The icon cluster's row, and where the free space on its left ends: at the
+// nav, or at the icons themselves once they've dropped below it.
+export interface IconRow {
+  top: number;
+  height: number;
+  freeUntil: number;
+}
+
 // A grid's pan offset (the orthographic frustum's center, world units).
 export interface GridPan {
   x: number;

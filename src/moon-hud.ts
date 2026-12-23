@@ -3,11 +3,10 @@ import type { Locale } from "./locales/index.js";
 import { TIME_STEP, type ReadoutLines } from "./moon-readout.js";
 import type { OrientationState } from "./orientation.js";
 import { createSkyCompass, type SkyTarget } from "./sky-compass.js";
-import type { LocationStatus } from "./types.js";
+import type { IconRow, LocationStatus } from "./types.js";
 
-// Least room left between the back button and the icon cluster when the two
-// share a row.
-const BACK_ICON_GAP_PX = 12;
+// Least room left between the back button and whatever is next on its row.
+const BACK_GAP_PX = 12;
 
 export interface MoonHudOptions {
   locale: Locale;
@@ -28,8 +27,7 @@ export interface MoonHudOptions {
   // enough to push the icon cluster below the nav (see chrome-buttons.js's
   // own layoutChromeButtons) made "Reset view" collide with it.
   getTopInset?: () => number;
-  // The icon cluster's own row, when it has one (see chrome-buttons.js).
-  getIconRow?: () => DOMRect | null;
+  getIconRow?: () => IconRow;
 }
 
 export interface MoonHud {
@@ -131,13 +129,12 @@ export function createMoonHud(root: HTMLElement, options: MoonHudOptions): MoonH
     resetButton.style.top = top;
     if (!backButton) return;
     backButton.style.top = top;
-    // On a phone the icons drop to a row of their own; back shares it, level
-    // with them, rather than stacking a third row — unless its label is long
-    // enough to run into them.
+    // Back shares the icons' row, level with them, rather than taking one of
+    // its own — unless its label is long enough to run into what's next on it.
     const row = getIconRow?.();
     if (!row) return;
     const back = backButton.getBoundingClientRect();
-    if (back.right + BACK_ICON_GAP_PX <= row.left) {
+    if (back.right + BACK_GAP_PX <= row.freeUntil) {
       backButton.style.top = `${row.top + (row.height - back.height) / 2}px`;
     }
   }
