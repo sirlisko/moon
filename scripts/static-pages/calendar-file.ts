@@ -1,6 +1,6 @@
 import { fullMoonNotes } from "../../src/full-moons.js";
 import type { Locale } from "../../src/locales/index.js";
-import { phaseEvents, zonedYearMonth, type PhaseEvent } from "../../src/phase-dates.js";
+import { phaseEvents, zonedDate, type PhaseEvent } from "../../src/phase-dates.js";
 import { gridPath } from "../../src/routes.js";
 import { ORIGIN } from "./html.js";
 
@@ -42,7 +42,7 @@ function event(locale: Locale, { quarter, time }: PhaseEvent): string[] {
     // its owner's own local time, and with no end it takes up no room.
     `DTSTART:${stamp}`,
     `SUMMARY:${escapeText([locale.quarterNames[quarter], ...notes].join(" · "))}`,
-    `URL:${ORIGIN}${gridPath(locale, zonedYearMonth(time, locale.timeZone))}`,
+    `URL:${ORIGIN}${gridPath(locale, zonedDate(time, locale.timeZone))}`,
     "TRANSP:TRANSPARENT",
     "END:VEVENT",
   ];

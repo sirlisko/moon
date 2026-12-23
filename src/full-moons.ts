@@ -8,7 +8,7 @@ import {
   Seasons,
 } from "astronomy-engine";
 import type { Locale } from "./locales/index.js";
-import { phaseEvents, zonedYearMonth } from "./phase-dates.js";
+import { phaseEvents, zonedDate } from "./phase-dates.js";
 
 const DAY_MS = 86_400_000;
 const HALF_LUNATION_MS = (29.53 / 2) * DAY_MS;
@@ -32,7 +32,7 @@ export interface FullMoon {
 }
 
 function nameOf(time: Date, timeZone: string): FullMoon["name"] {
-  const { year, month0 } = zonedYearMonth(time, timeZone);
+  const { year, month0 } = zonedDate(time, timeZone);
   const isSecond = phaseEvents(year, month0, timeZone).some(
     (e) => e.quarter === 2 && time.getTime() - e.time.getTime() > DAY_MS
   );

@@ -1072,12 +1072,29 @@ body.no-webgl #page-intro h1 {
   list-style: none;
 }
 .phase-list li {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+#dates-content .phase-list a {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 12px;
-  padding: 5px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  margin: 0 -8px;
+  padding: 5px 18px 5px 8px;
+  border-radius: 6px;
+  color: inherit;
+}
+#dates-content .phase-list a:hover {
+  background: rgba(255, 255, 255, 0.07);
+  text-decoration: none;
+}
+.phase-list a::after {
+  content: "›";
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  color: rgba(255, 255, 255, 0.35);
 }
 .phase-list .phase-name {
   color: rgba(255, 255, 255, 0.6);

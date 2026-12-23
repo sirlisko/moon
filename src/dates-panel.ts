@@ -14,6 +14,7 @@ interface DatesPanelOptions {
   getTopInset: () => number;
   onOpen: () => void;
   onNavigate: (route: GridRoute) => void;
+  onOpenDay: (date: Date) => void;
   onCalendarFile: (year: number) => void;
 }
 
@@ -27,6 +28,7 @@ export function createDatesPanel({
   getTopInset,
   onOpen,
   onNavigate,
+  onOpenDay,
   onCalendarFile,
 }: DatesPanelOptions): DatesPanel {
   const panel = document.querySelector<HTMLElement>("#dates-panel")!;
@@ -93,9 +95,13 @@ export function createDatesPanel({
   content.addEventListener("click", (e) => {
     const file = (e.target as Element).closest<HTMLAnchorElement>("a[data-calendar-file]");
     if (file) return onCalendarFile(Number(file.dataset.calendarFile));
-    const link = (e.target as Element).closest<HTMLAnchorElement>("a[data-year]");
+    const link = (e.target as Element).closest<HTMLAnchorElement>("a[data-year], a[data-day]");
     if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    if (link.dataset.day) {
+      const [year, month, day] = link.dataset.day.split("-").map(Number);
+      return onOpenDay(new Date(year!, month! - 1, day));
+    }
     const month = link.dataset.month;
     onNavigate({ year: Number(link.dataset.year), month0: month === undefined ? null : Number(month) });
   });

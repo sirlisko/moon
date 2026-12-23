@@ -26,6 +26,17 @@ test("the dates panel lists the phases and moves between months in place", async
   await expect(panel).toBeHidden();
 });
 
+test("a phase in the dates panel opens its day, and back returns to the month", async ({ page }) => {
+  await page.goto("/calendario-lunare/2027/gennaio/");
+  await page.click("#dates-button");
+  await page.locator("#dates-panel .phase-2 a").click();
+  await expect(page).toHaveURL(/\/fase-lunare-oggi\/\?view=detail&date=2027-01-22$/);
+  await expect(page.locator("#dates-panel")).toBeHidden();
+  await expect(page.locator(".moon-label")).toContainText("Luna del Lupo");
+  await page.click(".back-button");
+  await expect(page).toHaveURL(/\/calendario-lunare\/2027\/gennaio\/$/);
+});
+
 test("the dates panel is only offered on the grid views", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#dates-button")).toBeHidden();
@@ -61,6 +72,7 @@ test.describe("in another time zone", () => {
     await page.click("#dates-button");
     const panel = page.locator("#dates-panel");
     await expect(panel.locator(".phase-0 time")).toHaveText("jue 7 de enero, 14:25 h");
+    await expect(panel.locator(".phase-0 a")).toHaveAttribute("data-day", "2027-01-07");
     await expect(panel.locator(".dates-note")).toHaveText("Horas en tu zona horaria (Mexico City).");
   });
 });

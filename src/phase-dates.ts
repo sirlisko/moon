@@ -10,17 +10,17 @@ export interface PhaseEvent {
 
 const DAY_MS = 86_400_000;
 
-const yearMonthFormats = new Map<string, Intl.DateTimeFormat>();
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
-export function zonedYearMonth(date: Date, timeZone: string): { year: number; month0: number } {
-  let format = yearMonthFormats.get(timeZone);
+export function zonedDate(date: Date, timeZone: string): { year: number; month0: number; day: number } {
+  let format = dateFormats.get(timeZone);
   if (!format) {
-    format = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric" });
-    yearMonthFormats.set(timeZone, format);
+    format = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" });
+    dateFormats.set(timeZone, format);
   }
   const parts = format.formatToParts(date);
   const value = (type: string) => Number(parts.find((p) => p.type === type)!.value);
-  return { year: value("year"), month0: value("month") - 1 };
+  return { year: value("year"), month0: value("month") - 1, day: value("day") };
 }
 
 // Every principal phase whose calendar date in `timeZone` falls in the year,
@@ -32,7 +32,7 @@ export function phaseEvents(year: number, month0: number | null, timeZone: strin
   const end = new Date(Date.UTC(year, month0 === null ? 12 : month0 + 1, 1) + 2 * DAY_MS);
   const events: PhaseEvent[] = [];
   for (let q = SearchMoonQuarter(start); q.time.date < end; q = NextMoonQuarter(q)) {
-    const local = zonedYearMonth(q.time.date, timeZone);
+    const local = zonedDate(q.time.date, timeZone);
     if (local.year === year && (month0 === null || local.month0 === month0)) {
       events.push({ quarter: q.quarter as Quarter, time: q.time.date });
     }

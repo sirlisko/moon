@@ -361,6 +361,10 @@ const datesPanel = createDatesPanel({
     if (route.month0 !== null) state.month = route.month0;
     setView(route.month0 === null ? "year" : "month");
   },
+  onOpenDay: (date) => {
+    track("open-day", { from: "dates" });
+    goToDetail(date);
+  },
   onCalendarFile: (year) => track("calendar-file", { year }),
 });
 

@@ -30,6 +30,11 @@ export function gridPath(locale: Locale, route: GridRoute): string {
   return `/${locale.section}/${route.year}/${month}`;
 }
 
+// A single day has no page of its own, only a query on the locale's home.
+export function dayPath(locale: Locale, isoDate: string): string {
+  return `${locale.homePath}?view=detail&date=${isoDate}`;
+}
+
 // The year's phases for calendar apps, next to the year's page.
 export function calendarFilePath(locale: Locale, year: number): string {
   return `${gridPath(locale, { year, month0: null })}${locale.section}-${year}.ics`;

@@ -3,8 +3,8 @@ import { renderFullMoonGuide } from "./full-moon-guide.js";
 import { fullMoonNotes } from "./full-moons.js";
 import { capitalize } from "./locales/text.js";
 import { gridPageCopy, monthName, type Locale } from "./locales/index.js";
-import { phaseEvents, type PhaseEvent } from "./phase-dates.js";
-import { calendarFilePath, gridPath, hasPage, type GridRoute } from "./routes.js";
+import { phaseEvents, zonedDate, type PhaseEvent } from "./phase-dates.js";
+import { calendarFilePath, dayPath, gridPath, hasPage, type GridRoute } from "./routes.js";
 
 // Built as a string rather than DOM nodes because the build writes the same
 // markup into every prerendered page that the app renders at runtime.
@@ -28,15 +28,24 @@ function phaseTimeFormatter(locale: Locale, timeZone: string): (date: Date) => s
   };
 }
 
+function isoDate(date: Date, timeZone: string): string {
+  const { year, month0, day } = zonedDate(date, timeZone);
+  return [year, month0 + 1, day].map((n) => String(n).padStart(2, "0")).join("-");
+}
+
+// The links to days are nofollow because every one of them is the home page
+// to a crawler, and there are thousands.
 function phaseList(locale: Locale, events: PhaseEvent[], timeZone: string): string {
   const format = phaseTimeFormatter(locale, timeZone);
   const items = events.map((e) => {
     const notes = e.quarter === 2 ? fullMoonNotes(locale, e.time, timeZone).join(" · ") : "";
+    const day = isoDate(e.time, timeZone);
     return (
-      `<li class="phase-${e.quarter}"><span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
+      `<li class="phase-${e.quarter}"><a href="${escapeHtml(dayPath(locale, day))}" data-day="${day}" rel="nofollow">` +
+      `<span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
       `<time datetime="${e.time.toISOString()}">${escapeHtml(format(e.time))}</time>` +
       (notes && `<span class="phase-notes">${escapeHtml(notes)}</span>`) +
-      `</li>`
+      `</a></li>`
     );
   });
   return `<ul class="phase-list">${items.join("")}</ul>`;
