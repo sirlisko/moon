@@ -6,7 +6,7 @@ import { createMoonGridView } from "./moon-grid.js";
 import { getColorMap, getDisplacementMap, onColorMapReady, onTextureLoad } from "./textures.js";
 import { createLocationState } from "./location.js";
 import { createOrientationState } from "./orientation.js";
-import { syncUrl, setViewFromUrl, type HistoryMode } from "./url-state.js";
+import { syncUrl, setViewFromUrl, viewPath, type HistoryMode } from "./url-state.js";
 import { createChromeButtons } from "./chrome-buttons.js";
 import { createPrintSignup } from "./print-signup.js";
 import { createFullMoonDialog } from "./full-moon-dialog.js";
@@ -497,7 +497,7 @@ function setView(kind: AppView, historyMode: HistoryMode = "push") {
   activeView!.resize(window.innerWidth, window.innerHeight);
   syncUrl(state, locale, historyMode);
   datesPanel.setRoute(currentGrid());
-  languageHint.update(currentGrid());
+  languageHint.update((to) => viewPath(state, to));
   trackPageview();
 }
 

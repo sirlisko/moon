@@ -30,7 +30,7 @@ test("a phase in the dates panel opens its day, and back returns to the month", 
   await page.goto("/calendario-lunare/2027/gennaio/");
   await page.click("#dates-button");
   await page.locator("#dates-panel .phase-2 a").click();
-  await expect(page).toHaveURL(/\/fase-lunare-oggi\/\?view=detail&date=2027-01-22$/);
+  await expect(page).toHaveURL(/\/calendario-lunare\/2027\/gennaio\/22\/$/);
   await expect(page.locator("#dates-panel")).toBeHidden();
   await expect(page.locator(".moon-label")).toContainText("Luna del Lupo");
   await page.click(".back-button");
@@ -44,9 +44,21 @@ test("the dates panel is only offered on the grid views", async ({ page }) => {
   await expect(page.locator("#dates-button")).toBeVisible();
 });
 
+test("a day's own address opens it in its language, and leads back to its month", async ({ page }) => {
+  await page.goto("/calendario-lunare/2026/dicembre/24/?time=21:00");
+  await expect(page.locator("#grid-label")).toHaveText("24 dic 2026");
+  await expect(page.locator(".time-control input")).toHaveValue(String(21 * 60));
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/calendario-lunare\/2026\/dicembre\/$/);
+  await page.click(".back-button");
+  await expect(page).toHaveURL(/\/calendario-lunare\/2026\/dicembre\/$/);
+});
+
 test("an old query link moves to the page path, and a year without a page keeps the query", async ({ page }) => {
   await page.goto("/?view=month&year=2027&month=3");
   await expect(page).toHaveURL(/\/moon-phases\/2027\/march\/$/);
+
+  await page.goto("/?view=detail&date=2026-12-24&time=21:00");
+  await expect(page).toHaveURL(/\/moon-phases\/2026\/december\/24\/\?time=21:00$/);
 
   await page.goto("/mondkalender/2050/");
   await expect(page.locator("#grid-label")).toHaveText("2050");
@@ -62,6 +74,11 @@ test.describe("with an Italian browser", () => {
     await expect(link).toHaveText("Disponibile in italiano");
     await expect(link).toHaveAttribute("href", "/calendario-lunare/2027/marzo/");
   });
+
+  test("an English page offers the Italian version of the same day", async ({ page }) => {
+    await page.goto("/moon-phases/2027/march/22/");
+    await expect(page.locator("#language-hint a")).toHaveAttribute("href", "/calendario-lunare/2027/marzo/22/");
+  });
 });
 
 test.describe("in another time zone", () => {
@@ -72,7 +89,7 @@ test.describe("in another time zone", () => {
     await page.click("#dates-button");
     const panel = page.locator("#dates-panel");
     await expect(panel.locator(".phase-0 time")).toHaveText("jue 7 de enero, 14:25 h");
-    await expect(panel.locator(".phase-0 a")).toHaveAttribute("data-day", "2027-01-07");
+    await expect(panel.locator(".phase-0 a")).toHaveAttribute("href", "/fases-de-la-luna/2027/enero/7/");
     await expect(panel.locator(".dates-note")).toHaveText("Horas en tu zona horaria (Mexico City).");
   });
 });
