@@ -1,5 +1,6 @@
 import {
   ApsisKind,
+  EclipticGeoMoon,
   Libration,
   NextLunarApsis,
   SearchLunarApsis,
@@ -15,6 +16,9 @@ const HALF_LUNATION_MS = (29.53 / 2) * DAY_MS;
 // the press go by (Nolle's, as Espenak applies it): a full moon at least 90%
 // of the way from that orbit's farthest point to its closest.
 const SUPERMOON_CLOSENESS = 0.9;
+// This far off the Sun's path the Moon misses Earth's shadow altogether; even
+// the faintest eclipses stay within 1.6°.
+const NO_ECLIPSE_LATITUDE = 2;
 
 export type EclipseKind = "penumbral" | "partial" | "total";
 
@@ -60,6 +64,8 @@ function isSupermoon(time: Date): boolean {
 }
 
 function eclipseAt(time: Date): EclipseKind | null {
+  // Without this the search runs on to the next eclipse, months away.
+  if (Math.abs(EclipticGeoMoon(time).lat) > NO_ECLIPSE_LATITUDE) return null;
   const eclipse = SearchLunarEclipse(new Date(time.getTime() - DAY_MS));
   if (Math.abs(eclipse.peak.date.getTime() - time.getTime()) > DAY_MS) return null;
   return eclipse.kind as EclipseKind;
