@@ -30,3 +30,12 @@ test("a day counts under its month, and nothing sent says which day it was", asy
     expect(JSON.stringify(payload)).not.toMatch(/2[45]/);
   }
 });
+
+test("a day opened straight from its address is told apart from one opened in the app", async ({ page }) => {
+  const opened = async () => (await sent(page)).filter((payload) => payload.name === "open-day").map((p) => p.data.from);
+  await page.goto("/moon-phases/2026/december/24/");
+  await expect.poll(opened).toEqual(["link"]);
+  await page.reload();
+  await expect.poll(async () => (await pageviews(page)).length).toBe(1);
+  expect(await opened()).toEqual([]);
+});

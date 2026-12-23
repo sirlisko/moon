@@ -11,7 +11,7 @@ import { createChromeButtons } from "./chrome-buttons.js";
 import { createPrintSignup } from "./print-signup.js";
 import { createFullMoonDialog } from "./full-moon-dialog.js";
 import { createDatePicker } from "./date-picker.js";
-import { track, trackPageview, trackViewsAs } from "./analytics.js";
+import { arrivedByLink, track, trackPageview, trackViewsAs } from "./analytics.js";
 import { trackedView } from "./tracked-view.js";
 import { createDatesPanel } from "./dates-panel.js";
 import { createLanguageHint } from "./language-hint.js";
@@ -522,6 +522,7 @@ function restoreFromUrl() {
   setViewFromUrl(state, (view) => setView(view, "replace"));
 }
 restoreFromUrl();
+if (state.view === "detail" && arrivedByLink()) track("open-day", { from: "link" });
 window.addEventListener("popstate", () => {
   datePicker.close();
   fullMoonDialog.close();

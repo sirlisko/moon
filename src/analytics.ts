@@ -54,6 +54,13 @@ export function trackViewsAs(describe: () => TrackedView): void {
   describeView = describe;
 }
 
+// Typed, bookmarked or followed from elsewhere, as opposed to a reload or a
+// page of our own (another language's, a day opened in a new tab).
+export function arrivedByLink(): boolean {
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  return navigation?.type === "navigate" && !document.referrer.startsWith(window.location.origin);
+}
+
 export function trackPageview(): void {
   const view = describeView();
   if (campaign) view.url += (view.url.includes("?") ? "&" : "?") + campaign;
