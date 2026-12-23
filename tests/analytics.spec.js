@@ -39,3 +39,14 @@ test("a day opened straight from its address is told apart from one opened in th
   await expect.poll(async () => (await pageviews(page)).length).toBe(1);
   expect(await opened()).toEqual([]);
 });
+
+test("stepping is reported once per view, however many steps it takes", async ({ page }) => {
+  const steps = async () => (await sent(page)).filter((payload) => payload.name === "step").map((p) => p.data.view);
+  await page.goto("/moon-phases/2026/december/");
+  for (let i = 0; i < 3; i++) await page.click("#grid-next");
+  await expect(page).toHaveURL(/\/2027\/march\/$/);
+  expect(await steps()).toEqual(["month"]);
+  await page.click('[data-view="today"]');
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  expect(await steps()).toEqual(["month", "today", "detail"]);
+});

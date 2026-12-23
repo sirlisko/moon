@@ -134,6 +134,8 @@ function onOrientationChange() {
 // Once per detail view: enough to tell whether the slider gets found, without
 // an event per tick.
 let timeSliderUsed = false;
+// Likewise for the arrows, on any view: held down, they'd send dozens.
+let stepUsed = false;
 
 const NAV_DATE_FORMAT = new Intl.DateTimeFormat(browserLang(locale), {
   year: "numeric",
@@ -257,7 +259,8 @@ gridPrev.addEventListener("click", () => stepNav(-1, "button"));
 gridNext.addEventListener("click", () => stepNav(1, "button"));
 
 function stepNav(delta: number, via: "button" | "key") {
-  track("step", { view: state.view, via });
+  if (!stepUsed) track("step", { view: state.view, via });
+  stepUsed = true;
   if (state.view === "month") {
     state.month += delta;
     if (state.month < 0) { state.month = 11; state.year -= 1; }
@@ -301,6 +304,8 @@ function stepNav(delta: number, via: "button" | "key") {
     }
   }
   setView(state.view, "replace");
+  // The next month or year is still the same view to whoever is stepping.
+  stepUsed = true;
 }
 
 function syncDetailLabel() {
@@ -398,6 +403,7 @@ function setView(kind: AppView, historyMode: HistoryMode = "push") {
   viewContainer.innerHTML = "";
   state.view = kind;
   timeSliderUsed = false;
+  stepUsed = false;
 
   navButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.view === kind));
   // A detail view matches none of Today/Month/Year — there the date is
