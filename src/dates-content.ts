@@ -1,3 +1,5 @@
+import { escapeHtml } from "./escape-html.js";
+import { renderFullMoonGuide } from "./full-moon-guide.js";
 import { fullMoonNotes } from "./full-moons.js";
 import { capitalize } from "./locales/text.js";
 import { gridPageCopy, monthName, type Locale } from "./locales/index.js";
@@ -6,10 +8,6 @@ import { calendarFilePath, gridPath, hasPage, type GridRoute } from "./routes.js
 
 // Built as a string rather than DOM nodes because the build writes the same
 // markup into every prerendered page that the app renders at runtime.
-
-export function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
 
 function link(locale: Locale, route: GridRoute, label: string, rel = ""): string {
   if (!hasPage(route.year)) return "";
@@ -42,6 +40,13 @@ function phaseList(locale: Locale, events: PhaseEvent[], timeZone: string): stri
     );
   });
   return `<ul class="phase-list">${items.join("")}</ul>`;
+}
+
+// Only under a single month: a whole year would explain a dozen in a row.
+function monthPhases(locale: Locale, year: number, month0: number, timeZone: string): string {
+  const events = phaseEvents(year, month0, timeZone);
+  const fullMoons = events.filter((e) => e.quarter === 2).map((e) => e.time);
+  return phaseList(locale, events, timeZone) + renderFullMoonGuide(locale, fullMoons, timeZone);
 }
 
 function label(locale: Locale, route: GridRoute): string {
@@ -90,7 +95,7 @@ export function renderDatesContent(locale: Locale, route: GridRoute, timeZone = 
   const body =
     route.month0 === null
       ? [...Array(12).keys()].map((m) => monthSection(locale, route.year, m, timeZone)).join("")
-      : phaseList(locale, phaseEvents(route.year, route.month0, timeZone), timeZone);
+      : monthPhases(locale, route.year, route.month0, timeZone);
   return (
     `<h2 id="dates-title">${escapeHtml(copy.heading)}</h2>` +
     `<p class="dates-intro">${escapeHtml(copy.intro)}</p>` +

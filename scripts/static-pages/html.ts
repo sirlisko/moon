@@ -1,4 +1,4 @@
-import { escapeHtml } from "../../src/dates-content.js";
+import { escapeHtml } from "../../src/escape-html.js";
 import type { DialogCopy } from "./dialogs/index.js";
 import type { PageCopy } from "../../src/locales/index.js";
 

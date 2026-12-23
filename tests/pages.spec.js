@@ -92,6 +92,7 @@ test("the dates panel says what is special about a full moon and links the year'
   await page.click("#dates-button");
   const panel = page.locator("#dates-panel");
   await expect(panel.locator(".phase-2 .phase-notes")).toHaveText("Luna Fredda · superluna");
+  await expect(panel.locator(".full-moon-guide h3")).toHaveText(["Luna Fredda", "Superluna"]);
 
   const link = panel.locator("a[data-calendar-file]");
   await expect(link).toHaveText("Aggiungi le fasi del 2026 al tuo calendario (.ics)");

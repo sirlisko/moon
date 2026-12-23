@@ -215,6 +215,28 @@ body.no-webgl #page-intro h1 {
   text-align: center;
   pointer-events: none;
 }
+/* The padding is a bigger target for a finger; the margin takes it back so the
+   line keeps its place among the others. */
+.full-moon-button {
+  padding: 6px 12px;
+  margin: -6px 0;
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.8);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-decoration: underline dotted rgba(255, 255, 255, 0.5);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.full-moon-button[hidden] {
+  display: none;
+}
+.full-moon-button:hover {
+  color: #fff;
+}
 
 .back-button {
   position: fixed;
@@ -709,7 +731,8 @@ body.no-webgl #page-intro h1 {
 }
 
 #about-card,
-#print-dialog {
+#print-dialog,
+#full-moon-dialog {
   position: relative;
   max-width: 480px;
   max-height: min(80vh, 640px);
@@ -723,12 +746,14 @@ body.no-webgl #page-intro h1 {
   line-height: 1.6;
 }
 #about-card h2,
-#print-dialog h2 {
+#print-dialog h2,
+#full-moon-dialog h2 {
   margin: 0 0 12px;
   font-size: 18px;
   color: #fff;
 }
-#about-card h3 {
+#about-card h3,
+#full-moon-dialog h3 {
   margin: 20px 0 8px;
   font-size: 13px;
   letter-spacing: 0.08em;
@@ -736,7 +761,8 @@ body.no-webgl #page-intro h1 {
   color: rgba(255, 255, 255, 0.5);
 }
 #about-card p,
-#print-dialog p {
+#print-dialog p,
+#full-moon-dialog p {
   margin: 0;
 }
 #about-card .about-byline {
@@ -760,7 +786,8 @@ body.no-webgl #page-intro h1 {
   gap: 6px 14px;
 }
 #about-close,
-#print-close {
+#print-close,
+#full-moon-close {
   position: absolute;
   top: 14px;
   right: 14px;
@@ -773,24 +800,28 @@ body.no-webgl #page-intro h1 {
   padding: 4px;
 }
 #about-close svg,
-#print-close svg {
+#print-close svg,
+#full-moon-close svg {
   width: 18px;
   height: 18px;
   display: block;
 }
 #about-close:hover,
-#print-close:hover {
+#print-close:hover,
+#full-moon-close:hover {
   color: #fff;
 }
 
 /* The shared card rule's position: relative would undo the UA's centring of
    a modal dialog. */
-#print-dialog {
+#print-dialog,
+#full-moon-dialog {
   position: fixed;
   box-sizing: border-box;
   width: calc(100% - 48px);
 }
-#print-dialog::backdrop {
+#print-dialog::backdrop,
+#full-moon-dialog::backdrop {
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(4px);
 }
@@ -1042,6 +1073,16 @@ body.no-webgl #page-intro h1 {
 .phase-list .phase-notes {
   flex-basis: 100%;
   color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+#dates-content .full-moon-guide p {
+  margin: 0;
+  font-size: 13px;
+}
+#dates-content .full-moon-guide .full-moon-origin,
+#full-moon-dialog .full-moon-origin {
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.55);
   font-size: 13px;
 }
 .phase-list time {

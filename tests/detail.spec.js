@@ -73,3 +73,24 @@ test("the evening after a full moon still says so, with its name and distance", 
   await expect(label).toContainText("Cold Moon · supermoon");
   await expect(label).toContainText(/35\d,\d00 km away/);
 });
+
+test("the full moon's name opens what it means, and the arrow keys leave the day alone meanwhile", async ({ page }) => {
+  await page.goto("/?view=detail&date=2026-12-24");
+  await page.getByRole("button", { name: "Cold Moon · supermoon" }).click();
+  const dialog = page.getByRole("dialog", { name: "Full Moon" });
+  await expect(dialog.getByRole("heading", { level: 3 })).toHaveText(["Cold Moon", "Supermoon"]);
+  await expect(dialog).toContainText("At 356,700 km, this one looks about 7% larger");
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#grid-label")).toContainText("24");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#grid-label")).toContainText("25");
+});
+
+test("there is no name to press while a new moon is next", async ({ page }) => {
+  await page.goto("/?view=detail&date=2026-12-28");
+  await expect(page.locator(".moon-label")).toContainText(/new moon/i);
+  await expect(page.locator(".full-moon-button")).toBeHidden();
+});

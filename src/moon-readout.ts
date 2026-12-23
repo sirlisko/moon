@@ -39,11 +39,24 @@ function calendarDaysBetween(a: Date, b: Date): number {
   return Math.round((dayB - dayA) / 86_400_000);
 }
 
+export interface FullMoonLine {
+  text: string;
+  time: Date;
+}
+
+export interface ReadoutLines {
+  above: string[];
+  // The coming full moon's name, apart from the rest because it can be
+  // pressed for what it means; null while a new moon is next.
+  fullMoon: FullMoonLine | null;
+  below: string[];
+}
+
 export interface MoonReadout {
   phase(state: MoonState): string;
   // The time shown, as the slider announces it.
   time(moment: Moment): string;
-  lines(state: MoonState, moment: Moment, location: LocationStatus): string[];
+  lines(state: MoonState, moment: Moment, location: LocationStatus): ReadoutLines;
 }
 
 // The text under the Moon.
@@ -65,9 +78,9 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
     return nextPrincipalPhase(new Date(at.getFullYear(), at.getMonth(), at.getDate()));
   }
 
-  function fullMoon(at: Date): string | null {
+  function fullMoon(at: Date): FullMoonLine | null {
     const { kind, time } = principalPhase(at);
-    return kind === "full" ? fullMoonNotes(locale, time, timeZone).join(" · ") : null;
+    return kind === "full" ? { text: fullMoonNotes(locale, time, timeZone).join(" · "), time } : null;
   }
 
   function nextPhase(after: Date): string {
@@ -115,17 +128,21 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
     // slider has no readout of its own.
     lines(state, moment, status) {
       const distance = ui.distance(distanceFormat.format(state.distanceKm));
-      const lines: (string | null)[] = [phase(state), nextPhase(moment.at), fullMoon(moment.at)];
+      const below: (string | null)[] = [];
       if (state.horizon) {
         // Sharing a line keeps the stack short on a phone.
-        lines.push([riseAndSet(state), distance].filter(Boolean).join(" · "));
-        lines.push(position(state.horizon, moment));
+        below.push([riseAndSet(state), distance].filter(Boolean).join(" · "));
+        below.push(position(state.horizon, moment));
       } else {
-        lines.push(distance);
-        lines.push(locationProblem(status));
-        if (!live) lines.push(capitalize(ui.at(timeFormat.format(moment.at))));
+        below.push(distance);
+        below.push(locationProblem(status));
+        if (!live) below.push(capitalize(ui.at(timeFormat.format(moment.at))));
       }
-      return lines.filter((line) => line !== null);
+      return {
+        above: [phase(state), nextPhase(moment.at)],
+        fullMoon: fullMoon(moment.at),
+        below: below.filter((line) => line !== null),
+      };
     },
   };
 }

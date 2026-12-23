@@ -1,3 +1,4 @@
+import { de as about } from "./full-moons/de.js";
 import { joinList } from "./text.js";
 import type { Locale } from "./types.js";
 import { de as ui } from "./ui/de.js";
@@ -33,6 +34,7 @@ export const de: Locale = {
       partial: "partielle Mondfinsternis",
       total: "totale Mondfinsternis",
     },
+    about,
   },
   calendarFile: (y) => `Mondphasen ${y} in deinen Kalender übernehmen (.ics)`,
   firstWeekday: 1,

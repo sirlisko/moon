@@ -24,6 +24,7 @@ export interface FullMoon {
   name: number | "corn" | "blue";
   supermoon: boolean;
   eclipse: EclipseKind | null;
+  distanceKm: number;
 }
 
 function nameOf(time: Date, timeZone: string): FullMoon["name"] {
@@ -64,7 +65,7 @@ function eclipseAt(time: Date): EclipseKind | null {
   return eclipse.kind as EclipseKind;
 }
 
-type Sight = Pick<FullMoon, "supermoon" | "eclipse">;
+type Sight = Omit<FullMoon, "name">;
 const sights = new Map<number, Sight>();
 
 // The same wherever it's seen from, and slow to work out: remembered, since
@@ -75,7 +76,7 @@ function sightOf(time: Date): Sight {
   const key = Math.round(time.getTime() / 60_000);
   let sight = sights.get(key);
   if (!sight) {
-    sight = { supermoon: isSupermoon(time), eclipse: eclipseAt(time) };
+    sight = { supermoon: isSupermoon(time), eclipse: eclipseAt(time), distanceKm: Libration(time).dist_km };
     sights.set(key, sight);
   }
   return sight;
@@ -86,11 +87,16 @@ export function fullMoonAt(time: Date, timeZone: string): FullMoon {
   return { name: nameOf(time, timeZone), ...sightOf(time) };
 }
 
+export function fullMoonName(locale: Locale, name: FullMoon["name"]): string {
+  const copy = locale.fullMoons;
+  return typeof name === "number" ? copy.byMonth[name]! : copy[name];
+}
+
 // What's worth saying about a full moon: "Cold Moon", "supermoon", …
 export function fullMoonNotes(locale: Locale, time: Date, timeZone: string): string[] {
   const { name, supermoon, eclipse } = fullMoonAt(time, timeZone);
   const copy = locale.fullMoons;
-  const notes = [typeof name === "number" ? copy.byMonth[name]! : copy[name]];
+  const notes = [fullMoonName(locale, name)];
   if (supermoon) notes.push(copy.supermoon);
   if (eclipse) notes.push(copy.eclipse[eclipse]);
   return notes;
