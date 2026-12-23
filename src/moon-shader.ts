@@ -32,6 +32,16 @@ export function earthshineFromSun(sun: ViewDirection): number {
   return (SUN_INTENSITY * EARTHSHINE * (1 - sun.z)) / 2;
 }
 
+// How much the ground scatters light the Moon's own way rather than like chalk
+// (Lambert), 0 to 1. Dust sends light back where it came from, so a full Moon
+// is as bright at its edge as in the middle, instead of shaded like a ball.
+// McEwen's lunar-Lambert fit to the real Moon, by the angle between the Sun
+// and the Earth as seen from there.
+export function lunarScatter(sun: ViewDirection): number {
+  const degrees = (Math.acos(Math.max(-1, Math.min(1, sun.z))) * 180) / Math.PI;
+  return Math.max(0, 1 - 0.019 * degrees + 0.242e-3 * degrees ** 2 - 1.46e-6 * degrees ** 3);
+}
+
 // Linear-space, like every color three.js hands a shader (Color converts from
 // sRGB on construction).
 export function earthshineColor(): THREE.Color {
@@ -40,6 +50,7 @@ export function earthshineColor(): THREE.Color {
 
 const VERTEX_SHADER = /* glsl */ `
   varying vec3 vWorldNormal;
+  varying vec3 vToViewer;
   varying vec2 vUv;
   #ifdef RELIEF
     varying vec3 vWorldEast;
@@ -50,6 +61,7 @@ const VERTEX_SHADER = /* glsl */ `
       // Along the sphere's parallels, the way its texture runs.
       vWorldEast = mat3(modelMatrix) * vec3(normal.z, 0.0, -normal.x);
     #endif
+    vToViewer = isOrthographic ? vec3(0.0, 0.0, 1.0) : cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz;
     vUv = uv;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
@@ -59,9 +71,11 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   uniform vec3 uSunDir;
   uniform float uSunIntensity;
+  uniform float uLunarScatter;
   uniform float uEarthshine;
   uniform vec3 uEarthshineColor;
   varying vec3 vWorldNormal;
+  varying vec3 vToViewer;
   varying vec2 vUv;
   #ifdef RELIEF
     uniform sampler2D uRelief;
@@ -85,11 +99,15 @@ const FRAGMENT_SHADER = /* glsl */ `
       normal = normalize(slope.x * east + slope.y * cross(normal, east) + slope.z * normal);
     #endif
     float ndotl = max(dot(normal, uSunDir), 0.0) * daylight;
+    float ndotv = max(dot(normal, normalize(vToViewer)), 0.0);
+    // Lommel-Seeliger, scaled to match Lambert where both face the ground.
+    float scattered = 2.0 * ndotl / max(ndotl + ndotv, 0.001);
+    float sunlight = uSunIntensity * mix(ndotl, scattered, uLunarScatter);
     // Earth is at +z, where the viewer starts out, and stays there when the
     // detail view's camera orbits — earthshine is simply strongest face-on and
     // falls away towards the limb.
-    vec3 irradiance = vec3(uSunIntensity * ndotl) + uEarthshineColor * uEarthshine * max(normal.z, 0.0);
-    // Lambert BRDF: albedo / π times the light's irradiance.
+    vec3 irradiance = vec3(sunlight) + uEarthshineColor * uEarthshine * max(normal.z, 0.0);
+    // Albedo / π times the light's irradiance.
     gl_FragColor = vec4(texColor * RECIPROCAL_PI_ * irradiance, 1.0);
     // Linear → the renderer's output color space. A ShaderMaterial bypasses
     // the encoding the built-in materials get.
@@ -108,6 +126,7 @@ function createMoonMaterial(maps: { color: THREE.Texture; relief?: THREE.Texture
       uRelief: { value: maps.relief ?? null },
       uSunDir: { value: new THREE.Vector3() },
       uSunIntensity: { value: SUN_INTENSITY },
+      uLunarScatter: { value: 0 },
       uEarthshine: { value: 0 },
       uEarthshineColor: { value: earthshineColor() },
     },
@@ -119,6 +138,7 @@ function createMoonMaterial(maps: { color: THREE.Texture; relief?: THREE.Texture
 // `sun` in world space, and of unit length.
 export function setSun(material: THREE.ShaderMaterial, sun: ViewDirection): void {
   material.uniforms.uSunDir!.value.set(sun.x, sun.y, sun.z);
+  material.uniforms.uLunarScatter!.value = lunarScatter(sun);
   material.uniforms.uEarthshine!.value = earthshineFromSun(sun);
 }
 
