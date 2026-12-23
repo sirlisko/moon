@@ -23,6 +23,23 @@ export const fr: Locale = {
   timeZoneNote: "Heure de Paris.",
   localTimeNote: (city) => `Heures dans votre fuseau horaire (${city}).`,
   quarterNames: ["Nouvelle lune", "Premier quartier", "Pleine lune", "Dernier quartier"],
+  fullMoons: {
+    byMonth: [
+      "Lune du loup", "Lune des neiges", "Lune du ver", "Lune rose",
+      "Lune des fleurs", "Lune des fraises", "Lune du cerf", "Lune de l'esturgeon",
+      "Lune des moissons", "Lune du chasseur", "Lune du castor", "Lune froide",
+    ],
+    corn: "Lune du maïs",
+    blue: "Lune bleue",
+    supermoon: "super lune",
+    eclipse: {
+      penumbral: "éclipse de Lune par la pénombre",
+      partial: "éclipse partielle de Lune",
+      total: "éclipse totale de Lune",
+    },
+  },
+  calendarFile: (y) => `Ajouter les phases de ${y} à votre agenda (.ics)`,
+  firstWeekday: 1,
   firstDay: "1er",
   phaseTime: (date, time) => `${date} à ${time}`,
   monthYear: (m, y) => `${m} ${y}`,

@@ -6,7 +6,7 @@ import { createMoonGridView } from "./moon-grid.js";
 import { getColorMap, getDisplacementMap, onColorMapReady, onTextureLoad } from "./textures.js";
 import { createLocationState } from "./location.js";
 import { createOrientationState } from "./orientation.js";
-import { syncUrl, setViewFromUrl } from "./url-state.js";
+import { syncUrl, setViewFromUrl, type HistoryMode } from "./url-state.js";
 import { createChromeButtons } from "./chrome-buttons.js";
 import { createPrintSignup } from "./print-signup.js";
 import { createDatePicker } from "./date-picker.js";
@@ -62,6 +62,13 @@ function showWebGLUnavailable() {
 // update().
 let needsRender = true;
 onTextureLoad(() => {
+  needsRender = true;
+});
+
+// The browser can take the GPU away from a page (a backgrounded phone tab, a
+// driver reset). three.js sets itself up again when it comes back, but on a
+// blank canvas, and nothing on screen has changed to ask for a frame.
+canvas.addEventListener("webglcontextrestored", () => {
   needsRender = true;
 });
 
@@ -283,11 +290,11 @@ function stepNav(delta: number, via: "button" | "key") {
       syncDetailLabel();
       chrome.layoutChromeButtons();
       activeView.resize(window.innerWidth, window.innerHeight);
-      syncUrl(state, locale);
+      syncUrl(state, locale, "replace");
       return;
     }
   }
-  setView(state.view);
+  setView(state.view, "replace");
 }
 
 function syncDetailLabel() {
@@ -347,6 +354,7 @@ const datesPanel = createDatesPanel({
     if (route.month0 !== null) state.month = route.month0;
     setView(route.month0 === null ? "year" : "month");
   },
+  onCalendarFile: (year) => track("calendar-file", { year }),
 });
 
 const languageHint = createLanguageHint(locale, chrome.getTopInset, (to) =>
@@ -361,7 +369,7 @@ function currentGrid(): GridRoute | null {
 
 document.body.appendChild(viewContainer);
 
-function setView(kind: AppView) {
+function setView(kind: AppView, historyMode: HistoryMode = "push") {
   const from = pendingOrigin;
   pendingOrigin = null;
   if (activeView) {
@@ -438,7 +446,7 @@ function setView(kind: AppView) {
       time: state.detailTime,
       onTimeChange: (time) => {
         state.detailTime = time;
-        syncUrl(state, locale);
+        syncUrl(state, locale, "replace");
         if (!timeSliderUsed) {
           timeSliderUsed = true;
           track("time-slider");
@@ -474,7 +482,7 @@ function setView(kind: AppView) {
   // uses them to keep content from scrolling underneath either element).
   chrome.layoutChromeButtons();
   activeView!.resize(window.innerWidth, window.innerHeight);
-  syncUrl(state, locale);
+  syncUrl(state, locale, historyMode);
   datesPanel.setRoute(currentGrid());
   languageHint.update(currentGrid());
   trackPageview();
@@ -490,7 +498,14 @@ function animate() {
   }
 }
 
-setViewFromUrl(state, setView);
+function restoreFromUrl() {
+  setViewFromUrl(state, (view) => setView(view, "replace"));
+}
+restoreFromUrl();
+window.addEventListener("popstate", () => {
+  datePicker.close();
+  restoreFromUrl();
+});
 animate();
 // Only asks the browser when it has already said yes on an earlier visit, so
 // a returning visitor isn't made to tap "Use my location" every time.

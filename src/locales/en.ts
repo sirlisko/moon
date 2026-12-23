@@ -19,6 +19,23 @@ export const en: Locale = {
   timeZoneNote: "Times in UTC.",
   localTimeNote: (city) => `Times in your time zone (${city}).`,
   quarterNames: ["New Moon", "First Quarter", "Full Moon", "Last Quarter"],
+  fullMoons: {
+    byMonth: [
+      "Wolf Moon", "Snow Moon", "Worm Moon", "Pink Moon",
+      "Flower Moon", "Strawberry Moon", "Buck Moon", "Sturgeon Moon",
+      "Harvest Moon", "Hunter's Moon", "Beaver Moon", "Cold Moon",
+    ],
+    corn: "Corn Moon",
+    blue: "Blue Moon",
+    supermoon: "supermoon",
+    eclipse: {
+      penumbral: "penumbral lunar eclipse",
+      partial: "partial lunar eclipse",
+      total: "total lunar eclipse",
+    },
+  },
+  calendarFile: (y) => `Add the ${y} phases to your calendar (.ics)`,
+  firstWeekday: 0,
   phaseTime: (date, time) => `${date}, ${time}`,
   monthYear: (m, y) => `${m} ${y}`,
   datesLabel: "Phase dates & times",

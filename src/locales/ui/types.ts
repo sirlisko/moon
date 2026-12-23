@@ -26,6 +26,7 @@ export interface UiCopy {
   lineView: string;
   calendarView: string;
   print: string;
+  share: string;
   copyLink: string;
   linkCopied: string;
   copyFailed: string;
@@ -39,6 +40,8 @@ export interface UiCopy {
   now: string;
   tomorrow: string;
   inDays(days: number): string;
+  // `km` is already formatted, unit included.
+  distance(km: string): string;
   highest: string;
   timeOfDay: string;
   timeAtHighest(time: string): string;

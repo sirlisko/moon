@@ -1014,6 +1014,10 @@ body.no-webgl #page-intro h1 {
 .dates-note {
   margin: 14px 0 0;
 }
+.calendar-file {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
 .phase-list {
   margin: 0;
   padding: 0;
@@ -1021,8 +1025,9 @@ body.no-webgl #page-intro h1 {
 }
 .phase-list li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0 12px;
   padding: 5px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -1033,6 +1038,11 @@ body.no-webgl #page-intro h1 {
 .phase-list .phase-2 .phase-name {
   color: #fff;
   font-weight: 600;
+}
+.phase-list .phase-notes {
+  flex-basis: 100%;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
 }
 .phase-list time {
   text-align: right;
@@ -1084,5 +1094,13 @@ body.no-webgl #page-intro h1 {
     left: 8px;
     right: 8px;
     width: auto;
+  }
+}
+
+/* On a short phone the readout's five lines, at their usual spacing, push the
+   button above them onto the Moon. */
+@media (max-width: 480px) and (max-height: 700px) {
+  .moon-label {
+    line-height: 1.5;
   }
 }

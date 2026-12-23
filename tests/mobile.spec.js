@@ -30,3 +30,26 @@ test("nav stays within the viewport and the app still works on a narrow phone", 
   await expect(page.locator("#grid-label")).toHaveText("September 2026");
   expect(errors).toEqual([]);
 });
+
+test("sharing opens the phone's own sheet, and copies the link if it can't", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    window.__shared = [];
+    navigator.share = async (data) => {
+      window.__shared.push(data.url);
+      if (window.__shareFails) throw new Error("no share target");
+    };
+  });
+  await page.goto("/moon-phases/2027/");
+  const button = page.locator("#share-button");
+  await expect(button).toHaveAttribute("title", "Share this view");
+  await button.click();
+  await expect.poll(() => page.evaluate(() => window.__shared)).toEqual([page.url()]);
+  await expect(button).toHaveAttribute("title", "Share this view");
+
+  await page.evaluate(() => {
+    window.__shareFails = true;
+  });
+  await button.click();
+  await expect(button).toHaveAttribute("title", "Link copied");
+});

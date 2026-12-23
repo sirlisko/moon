@@ -76,3 +76,26 @@ test("the app's controls and readouts follow the page's language", async ({ page
   await expect(page.locator(".moon-label")).toContainText("illuminata al");
   await expect(page.locator("#grid-label")).toContainText("gen 2027");
 });
+
+test("the week starts on Monday where the visitor's calendars do", async ({ page }) => {
+  await page.goto("/calendario-lunare/2027/gennaio/");
+  await page.locator("#bg").focus();
+  await page.keyboard.press("Enter");
+  await page.click("#grid-label");
+  await expect(page.locator(".date-picker-weekdays span").first()).toHaveText("Lun");
+  // 1 January 2027 is a Friday, so four days of December come first.
+  await expect(page.locator(".date-picker-days button").nth(4)).toHaveText("1");
+});
+
+test("the dates panel says what is special about a full moon and links the year's calendar file", async ({ page, request }) => {
+  await page.goto("/calendario-lunare/2026/dicembre/");
+  await page.click("#dates-button");
+  const panel = page.locator("#dates-panel");
+  await expect(panel.locator(".phase-2 .phase-notes")).toHaveText("Luna Fredda · superluna");
+
+  const link = panel.locator("a[data-calendar-file]");
+  await expect(link).toHaveText("Aggiungi le fasi del 2026 al tuo calendario (.ics)");
+  const file = await request.get(await link.getAttribute("href"));
+  expect(file.headers()["content-type"]).toContain("text/calendar");
+  expect(await file.text()).toContain("SUMMARY:Luna piena · Luna Fredda · superluna");
+});

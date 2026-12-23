@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   getPhaseName,
   azimuthToCompass,
-  computeParallacticAngle,
   computeMoonVisual,
   computeMoonState,
   daysInMonth,
@@ -10,7 +9,6 @@ import {
   moonTransit,
   nextPrincipalPhase,
 } from "./astronomy.js";
-import { Observer, SiderealTime } from "astronomy-engine";
 
 describe("getPhaseName", () => {
   it("names the eight phase buckets correctly", () => {
@@ -105,7 +103,7 @@ describe("computeMoonState", () => {
     expect(s.horizon).toBeNull();
     expect(s.moonrise).toBeNull();
     expect(s.moonset).toBeNull();
-    expect(s.parallacticAngle).toBe(0);
+    expect(s.zenithAngle).toBe(0);
   });
 
   it("fills them in once observer coordinates are given", () => {
@@ -113,21 +111,6 @@ describe("computeMoonState", () => {
     expect(s.horizon).not.toBeNull();
     expect(typeof s.horizon!.altitude).toBe("number");
     expect(typeof s.horizon!.azimuth).toBe("number");
-  });
-});
-
-describe("computeParallacticAngle", () => {
-  it("is zero on the meridian (H=0) when the observer is directly under the Moon (lat === dec)", () => {
-    // H=0 means the Moon's right ascension equals the local sidereal time —
-    // computed the same way the function itself derives it, so this is a
-    // true H=0 case rather than a guessed one. With dec === lat, the
-    // "directly overhead" case, the formula's denominator collapses via
-    // tan(lat)·cos(lat) = sin(lat), giving atan2(0, 0) = 0.
-    const date = new Date("2026-09-14T12:00:00Z");
-    const observer = new Observer(30, 0, 0);
-    const lstHours = (((SiderealTime(date) + observer.longitude / 15) % 24) + 24) % 24;
-    const angle = computeParallacticAngle(date, observer, lstHours, 30);
-    expect(angle).toBeCloseTo(0, 6);
   });
 });
 

@@ -12,7 +12,7 @@ const DAY_MS = 86_400_000;
 
 const yearMonthFormats = new Map<string, Intl.DateTimeFormat>();
 
-function zonedYearMonth(date: Date, timeZone: string): { year: number; month0: number } {
+export function zonedYearMonth(date: Date, timeZone: string): { year: number; month0: number } {
   let format = yearMonthFormats.get(timeZone);
   if (!format) {
     format = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric" });

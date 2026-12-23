@@ -1,7 +1,8 @@
+import { fullMoonNotes } from "./full-moons.js";
 import { capitalize } from "./locales/text.js";
 import { gridPageCopy, monthName, type Locale } from "./locales/index.js";
 import { phaseEvents, type PhaseEvent } from "./phase-dates.js";
-import { gridPath, hasPage, type GridRoute } from "./routes.js";
+import { calendarFilePath, gridPath, hasPage, type GridRoute } from "./routes.js";
 
 // Built as a string rather than DOM nodes because the build writes the same
 // markup into every prerendered page that the app renders at runtime.
@@ -31,11 +32,15 @@ function phaseTimeFormatter(locale: Locale, timeZone: string): (date: Date) => s
 
 function phaseList(locale: Locale, events: PhaseEvent[], timeZone: string): string {
   const format = phaseTimeFormatter(locale, timeZone);
-  const items = events.map(
-    (e) =>
+  const items = events.map((e) => {
+    const notes = e.quarter === 2 ? fullMoonNotes(locale, e.time, timeZone).join(" · ") : "";
+    return (
       `<li class="phase-${e.quarter}"><span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
-      `<time datetime="${e.time.toISOString()}">${escapeHtml(format(e.time))}</time></li>`
-  );
+      `<time datetime="${e.time.toISOString()}">${escapeHtml(format(e.time))}</time>` +
+      (notes && `<span class="phase-notes">${escapeHtml(notes)}</span>`) +
+      `</li>`
+    );
+  });
   return `<ul class="phase-list">${items.join("")}</ul>`;
 }
 
@@ -65,6 +70,14 @@ function monthSection(locale: Locale, year: number, month0: number, timeZone: st
   return `<h3>${heading}</h3>${phaseList(locale, phaseEvents(year, month0, timeZone), timeZone)}`;
 }
 
+// No `download` attribute: with one, iOS saves the file instead of offering to
+// add the events, and other browsers download it either way.
+function calendarFileLink(locale: Locale, year: number): string {
+  if (!hasPage(year)) return "";
+  const label = escapeHtml(locale.calendarFile(year));
+  return `<p class="calendar-file"><a href="${calendarFilePath(locale, year)}" data-calendar-file="${year}">${label}</a></p>`;
+}
+
 function cityOf(timeZone: string): string {
   return timeZone.split("/").pop()!.replace(/_/g, " ");
 }
@@ -83,6 +96,7 @@ export function renderDatesContent(locale: Locale, route: GridRoute, timeZone = 
     `<p class="dates-intro">${escapeHtml(copy.intro)}</p>` +
     body +
     `<p class="dates-note">${escapeHtml(note)}</p>` +
+    calendarFileLink(locale, route.year) +
     siblingLinks(locale, route)
   );
 }

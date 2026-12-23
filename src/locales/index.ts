@@ -23,10 +23,11 @@ export function shortMonthName(locale: Locale, month0: number): string {
   return shortLabel(locale, { month: "short" }, new Date(Date.UTC(2001, month0, 15)));
 }
 
-// Sunday first, matching Date.getDay().
-export function weekdayNames(locale: Locale): string[] {
+// In calendar order from `firstDay`, which is numbered like Date.getDay().
+export function weekdayNames(locale: Locale, firstDay: number): string[] {
+  // 1 January 2023 was a Sunday.
   return [...Array(7).keys()].map((day) =>
-    shortLabel(locale, { weekday: "short" }, new Date(Date.UTC(2023, 0, 1 + day)))
+    shortLabel(locale, { weekday: "short" }, new Date(Date.UTC(2023, 0, 1 + firstDay + day)))
   );
 }
 

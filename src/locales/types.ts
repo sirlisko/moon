@@ -1,3 +1,4 @@
+import type { EclipseKind } from "../full-moons.js";
 import type { UiCopy } from "./ui/types.js";
 
 export type LocaleCode = "en" | "de" | "it" | "es" | "fr" | "pt";
@@ -28,6 +29,21 @@ export interface Locale {
   // For the panel once it shows the visitor's own zone, named by its city.
   localTimeNote(city: string): string;
   quarterNames: readonly [string, string, string, string];
+  // Where the week starts, like Date.getDay(), for browsers that can't say it
+  // for the visitor's own region (see week.ts).
+  firstWeekday: number;
+  fullMoons: {
+    // The traditional names, January's first.
+    byMonth: readonly string[];
+    // September's, in the years the harvest moon comes in October.
+    corn: string;
+    // The second in one month.
+    blue: string;
+    supermoon: string;
+    eclipse: Record<EclipseKind, string>;
+  };
+  // The link to a year's phases as a file for calendar apps.
+  calendarFile(year: number): string;
   // How "1" reads as the first of a month, where Intl doesn't write it the
   // way the language does ("1°", "1er", "1º").
   firstDay?: string;

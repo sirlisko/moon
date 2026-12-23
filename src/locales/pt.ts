@@ -20,6 +20,23 @@ export const pt: Locale = {
   timeZoneNote: "Horário de Brasília (BRT).",
   localTimeNote: (city) => `Horários no seu fuso horário (${city}).`,
   quarterNames: ["Lua nova", "Quarto crescente", "Lua cheia", "Quarto minguante"],
+  fullMoons: {
+    byMonth: [
+      "Lua do Lobo", "Lua da Neve", "Lua da Minhoca", "Lua Rosa",
+      "Lua das Flores", "Lua de Morango", "Lua dos Cervos", "Lua do Esturjão",
+      "Lua da Colheita", "Lua do Caçador", "Lua do Castor", "Lua Fria",
+    ],
+    corn: "Lua do Milho",
+    blue: "Lua Azul",
+    supermoon: "superlua",
+    eclipse: {
+      penumbral: "eclipse lunar penumbral",
+      partial: "eclipse lunar parcial",
+      total: "eclipse lunar total",
+    },
+  },
+  calendarFile: (y) => `Adicionar as fases de ${y} à sua agenda (.ics)`,
+  firstWeekday: 0,
   firstDay: "1º",
   phaseTime: (date, time) => `${date} às ${time}`,
   monthYear: (m, y) => `${m} de ${y}`,

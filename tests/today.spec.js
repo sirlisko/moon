@@ -27,3 +27,28 @@ test("prints are offered for tonight's Moon, under the current year", async ({ p
   await expect(page.locator('#print-form input[name="view"]')).toHaveValue("today");
   await expect(page.locator('#print-form input[name="year"]')).toHaveValue(String(new Date().getFullYear()));
 });
+
+test("the Moon is drawn again after the browser takes the GPU away and gives it back", async ({ page }) => {
+  await page.goto("/?view=detail&date=2026-12-24");
+  await expect(page.locator("#loading-overlay")).toHaveCount(0);
+  const brightness = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          // Read in the same task as a frame: the drawing buffer is cleared after it.
+          requestAnimationFrame(() => {
+            const probe = document.createElement("canvas");
+            probe.width = probe.height = 8;
+            const ctx = probe.getContext("2d");
+            const { width, height } = document.querySelector("#bg");
+            ctx.drawImage(document.querySelector("#bg"), width * 0.4, height * 0.4, width * 0.2, height * 0.2, 0, 0, 8, 8);
+            resolve(ctx.getImageData(0, 0, 8, 8).data.reduce((sum, v, i) => (i % 4 === 3 ? sum : sum + v), 0));
+          });
+        })
+    );
+  const lose = await page.evaluateHandle(() => document.querySelector("#bg").getContext("webgl2").getExtension("WEBGL_lose_context"));
+  await lose.evaluate((extension) => extension.loseContext());
+  await page.waitForTimeout(200);
+  await lose.evaluate((extension) => extension.restoreContext());
+  await expect.poll(brightness).toBeGreaterThan(0);
+});

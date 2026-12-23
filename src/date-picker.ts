@@ -1,5 +1,6 @@
 import { monthName, shortMonthName, weekdayNames, type Locale } from "./locales/index.js";
 import { capitalize } from "./locales/text.js";
+import { firstWeekday } from "./locales/week.js";
 
 const YEARS_PER_PAGE = 12;
 
@@ -32,6 +33,7 @@ function sameYMD(a: Date, y: number, m: number, d: number): boolean {
 
 export function createDatePicker(locale: Locale): DatePicker {
   const { ui } = locale;
+  const weekStart = firstWeekday(locale);
   const panel = document.createElement("div");
   panel.id = "date-picker";
   panel.hidden = true;
@@ -88,7 +90,7 @@ export function createDatePicker(locale: Locale): DatePicker {
 
       const weekdays = document.createElement("div");
       weekdays.className = "date-picker-weekdays";
-      weekdayNames(locale).forEach((name) => {
+      weekdayNames(locale, weekStart).forEach((name) => {
         const s = document.createElement("span");
         s.textContent = name;
         weekdays.appendChild(s);
@@ -97,10 +99,10 @@ export function createDatePicker(locale: Locale): DatePicker {
 
       const days = document.createElement("div");
       days.className = "date-picker-days";
-      const firstDow = new Date(displayYear, displayMonth, 1).getDay();
+      const leadDays = (new Date(displayYear, displayMonth, 1).getDay() - weekStart + 7) % 7;
       let focusTarget: HTMLButtonElement | null = null;
       for (let i = 0; i < 42; i++) {
-        const cellDate = new Date(displayYear, displayMonth, 1 - firstDow + i);
+        const cellDate = new Date(displayYear, displayMonth, 1 - leadDays + i);
         const isOutside = cellDate.getMonth() !== displayMonth;
         const isToday = sameYMD(cellDate, today.getFullYear(), today.getMonth(), today.getDate());
         const isSelected =
