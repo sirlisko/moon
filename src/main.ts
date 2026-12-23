@@ -524,7 +524,7 @@ window.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if (state.view !== "today" && state.view !== "detail") return;
   if (datePicker.isOpen()) return;
-  if ((e.target as Element).closest("input, textarea, select, [role=dialog]")) return;
+  if ((e.target as Element).closest("input, textarea, select, dialog, [role=dialog]")) return;
   e.preventDefault();
   stepNav(e.key === "ArrowLeft" ? -1 : 1, "key");
 });
