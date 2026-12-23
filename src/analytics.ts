@@ -4,18 +4,21 @@
 // Never put location or compass data in here; the About text promises it
 // stays in the browser.
 
+import { gridPath, parsePath } from "./routes.js";
+import type { TrackedView } from "./tracked-view.js";
+
 type EventData = Record<string, string | number | boolean>;
 
-interface UmamiPayload {
-  url: string;
-  title: string;
+type PageOfView = Omit<TrackedView, "tag"> & Partial<TrackedView>;
+
+interface UmamiPayload extends PageOfView {
   name?: string;
   data?: EventData;
 }
 
 declare global {
   interface Window {
-    umami?: { track(build: (props: object) => object): void };
+    umami?: { track(build: (props: { referrer?: string }) => object): void };
   }
 }
 
@@ -30,22 +33,34 @@ let campaign = new URLSearchParams(
 // page has loaded waits for it. The payload is captured now: by the time it's
 // sent, the URL may already belong to another view.
 function send(payload: UmamiPayload) {
-  const flush = () => window.umami?.track((props) => ({ ...props, ...payload }));
+  // A page of our own that led here can be a day's, so it's left out.
+  const flush = () =>
+    window.umami?.track(({ referrer, ...props }) => ({
+      ...props,
+      ...(referrer?.startsWith("/") ? {} : { referrer }),
+      ...payload,
+    }));
   if (document.readyState === "complete") flush();
   else window.addEventListener("load", flush, { once: true });
 }
 
-function snapshot(): UmamiPayload {
-  return { url: window.location.pathname + window.location.search, title: document.title };
+// Until the app has a view: the page that was served.
+let describeView = (): PageOfView => {
+  const { locale, grid } = parsePath(window.location.pathname);
+  return { url: grid ? gridPath(locale, grid) : locale.homePath, title: document.title };
+};
+
+export function trackViewsAs(describe: () => TrackedView): void {
+  describeView = describe;
 }
 
 export function trackPageview(): void {
-  const view = snapshot();
+  const view = describeView();
   if (campaign) view.url += (view.url.includes("?") ? "&" : "?") + campaign;
   campaign = "";
   send(view);
 }
 
 export function track(name: string, data?: EventData): void {
-  send({ ...snapshot(), name, data });
+  send({ ...describeView(), name, data });
 }

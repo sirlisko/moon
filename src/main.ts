@@ -11,7 +11,8 @@ import { createChromeButtons } from "./chrome-buttons.js";
 import { createPrintSignup } from "./print-signup.js";
 import { createFullMoonDialog } from "./full-moon-dialog.js";
 import { createDatePicker } from "./date-picker.js";
-import { track, trackPageview } from "./analytics.js";
+import { track, trackPageview, trackViewsAs } from "./analytics.js";
+import { trackedView } from "./tracked-view.js";
 import { createDatesPanel } from "./dates-panel.js";
 import { createLanguageHint } from "./language-hint.js";
 import { browserLang } from "./locales/browser-lang.js";
@@ -149,6 +150,7 @@ const state: AppState = {
   detailTime: null,
   returnTo: null,
 };
+trackViewsAs(() => trackedView(state, locale, new Date()));
 
 let activeView: ViewInstance | null = null;
 // Set by goToDetail when the user picked a moon off the calendar, and read

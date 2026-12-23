@@ -19,3 +19,14 @@ test("a campaign link's tags go out with the first pageview only", async ({ page
   expect(first.url).toBe("/?utm_source=reddit&utm_campaign=cold-moon");
   expect(second.url).not.toContain("utm_");
 });
+
+test("a day counts under its month, and nothing sent says which day it was", async ({ page }) => {
+  await page.goto("/calendario-lunare/2020/marzo/24/");
+  await page.keyboard.press("ArrowRight");
+  await page.locator("#time-slider, input[type=range]").first().press("ArrowRight");
+  await expect.poll(async () => (await sent(page)).length).toBeGreaterThanOrEqual(3);
+  for (const payload of await sent(page)) {
+    expect(payload).toMatchObject({ url: "/calendario-lunare/2020/marzo/", tag: "day-past" });
+    expect(JSON.stringify(payload)).not.toMatch(/2[45]/);
+  }
+});
