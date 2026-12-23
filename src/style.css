@@ -1057,14 +1057,10 @@ body.no-webgl #page-intro h1 {
 #dates-content a:hover {
   text-decoration: underline;
 }
-.dates-intro,
-.dates-note {
-  margin: 0 0 12px;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.55);
-}
 .dates-note {
   margin: 14px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
 }
 .calendar-file {
   margin: 8px 0 0;

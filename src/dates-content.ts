@@ -98,7 +98,6 @@ export function renderDatesContent(locale: Locale, route: GridRoute, timeZone = 
       : monthPhases(locale, route.year, route.month0, timeZone);
   return (
     `<h2 id="dates-title">${escapeHtml(copy.heading)}</h2>` +
-    `<p class="dates-intro">${escapeHtml(copy.intro)}</p>` +
     body +
     `<p class="dates-note">${escapeHtml(note)}</p>` +
     calendarFileLink(locale, route.year) +
