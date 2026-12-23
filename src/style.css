@@ -634,6 +634,27 @@ body.no-webgl #page-intro h1 {
 
 /* Shown once by moon-grid.js when a grid overflows the viewport — a cropped
    WebGL canvas gives no other sign that it can be panned. */
+.grid-tooltip {
+  position: fixed;
+  z-index: 6;
+  pointer-events: none;
+  padding: 6px 12px;
+  background: rgba(20, 20, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+.grid-tooltip[hidden] {
+  display: none;
+}
+.grid-tooltip div + div {
+  color: rgba(255, 255, 255, 0.65);
+}
+
 .grid-hint {
   position: fixed;
   bottom: max(24px, calc(env(safe-area-inset-bottom) + 8px));

@@ -71,12 +71,12 @@ function eclipseAt(time: Date): EclipseKind | null {
   return eclipse.kind as EclipseKind;
 }
 
-type Sight = Omit<FullMoon, "name">;
-const sights = new Map<number, Sight>();
+export type FullMoonSight = Omit<FullMoon, "name">;
+const sights = new Map<number, FullMoonSight>();
 
 // The same wherever it's seen from, and slow to work out: remembered, since
 // the time slider asks again on every tick and the build in every language.
-function sightOf(time: Date): Sight {
+export function fullMoonSight(time: Date): FullMoonSight {
   // To the minute: searches started from different dates agree on the instant
   // only to within a second or so.
   const key = Math.round(time.getTime() / 60_000);
@@ -90,7 +90,7 @@ function sightOf(time: Date): Sight {
 
 // `time` is the exact instant of a full moon.
 export function fullMoonAt(time: Date, timeZone: string): FullMoon {
-  return { name: nameOf(time, timeZone), ...sightOf(time) };
+  return { name: nameOf(time, timeZone), ...fullMoonSight(time) };
 }
 
 export function fullMoonName(locale: Locale, name: FullMoon["name"]): string {

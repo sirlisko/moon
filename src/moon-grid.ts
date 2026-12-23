@@ -1,14 +1,17 @@
 import * as THREE from "three";
 import { daysInMonth } from "./astronomy.js";
+import { fullMoonNotes } from "./full-moons.js";
 import { createGridCamera } from "./grid-pan.js";
 import { buildGridContents, type CellRef } from "./grid-cells.js";
 import { createPanHint } from "./grid-hint.js";
 import { bindGridInput } from "./grid-input.js";
 import { setLabelHighlighted } from "./grid-labels.js";
 import { CELL_ACTIVE_SCALE, gridShape, layOutGrid, type GridLayout } from "./grid-layout.js";
+import { createGridTooltip, type GridTooltip } from "./grid-tooltip.js";
 import { browserLang } from "./locales/browser-lang.js";
 import type { Locale } from "./locales/index.js";
 import { firstWeekday } from "./locales/week.js";
+import type { PhaseMarker } from "./phase-markers.js";
 import type { GridPan, MoonOrigin, ViewInstance } from "./types.js";
 
 export interface MoonGridViewOptions {
@@ -60,6 +63,7 @@ export function createMoonGridView({
 }: MoonGridViewOptions): ViewInstance {
   const { ui } = locale;
   const dateFormat = new Intl.DateTimeFormat(browserLang(locale), { year: "numeric", month: "long", day: "numeric" });
+  const timeFormat = new Intl.DateTimeFormat(browserLang(locale), { hour: "numeric", minute: "2-digit" });
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   camera.position.z = 10;
@@ -82,6 +86,7 @@ export function createMoonGridView({
 
   let canvas: HTMLCanvasElement | null = null;
   let hintRoot: HTMLElement | null = null;
+  let tooltip: GridTooltip | null = null;
   let unbindInput: (() => void) | null = null;
   // Both only known once resize() has seen a viewport.
   let transposed = false;
@@ -106,6 +111,20 @@ export function createMoonGridView({
     highlight(cell, true);
     activeCell = cell;
     if (canvas) canvas.style.cursor = cell ? "pointer" : "";
+  }
+
+  function describeMarker({ kind, time }: PhaseMarker): string[] {
+    const at = ui.at(timeFormat.format(time));
+    if (kind === "new") return [`${ui.newMoon} ${at}`];
+    const { timeZone } = timeFormat.resolvedOptions();
+    return [`${ui.fullMoon} ${at}`, fullMoonNotes(locale, time, timeZone).join(" · ")];
+  }
+
+  function placeTooltip() {
+    const mesh = cellMeshByKey.get(cellKey(activeCell));
+    const marker: PhaseMarker | undefined = mesh?.userData.marker;
+    if (marker) tooltip?.show(describeMarker(marker), view.circleAt(mesh!.position));
+    else tooltip?.hide();
   }
 
   const raycaster = new THREE.Raycaster();
@@ -136,10 +155,9 @@ export function createMoonGridView({
   function announceFocused() {
     const mesh = cellMeshByKey.get(cellKey(focusedCell));
     if (!mesh) return;
-    const { date, phaseName, illuminatedPercent, isNewMoon, isFullMoon, isToday } = mesh.userData;
+    const { date, phaseName, illuminatedPercent, marker, isToday } = mesh.userData;
     let text = `${dateFormat.format(date)}. ${phaseName}. ${ui.illuminated(illuminatedPercent)}.`;
-    if (isNewMoon) text += ` ${ui.newMoon}.`;
-    if (isFullMoon) text += ` ${ui.fullMoon}.`;
+    if (marker) text += ` ${describeMarker(marker).join(". ")}.`;
     if (isToday) text += ` ${ui.today}.`;
     announce?.(text);
   }
@@ -169,6 +187,7 @@ export function createMoonGridView({
   return {
     mount(container, renderer) {
       hintRoot = container;
+      tooltip = createGridTooltip(container);
       canvas = renderer.domElement;
       unbindInput = bindGridInput(canvas, ui.gridLabel, {
         onHover: (x, y) => setActiveCell((meshAt(x, y)?.userData as CellRef | undefined) ?? null),
@@ -199,6 +218,8 @@ export function createMoonGridView({
     update() {
       const changed = dirty;
       dirty = false;
+      // After any change, since panning and resizing move the cell too.
+      if (changed) placeTooltip();
       return changed;
     },
 
@@ -231,6 +252,7 @@ export function createMoonGridView({
       unbindInput?.();
       hint.dismiss();
       hintRoot = null;
+      tooltip = null;
       // Marker sprites use shared materials; only `disposables` is ours.
       contents.disposables.forEach((d) => d.dispose());
     },

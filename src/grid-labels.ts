@@ -13,44 +13,6 @@ export interface SpriteScale {
   y: number;
 }
 
-// A thin ring texture shared by both marker materials, tinted per material.
-// Never disposed.
-let sharedRingTexture: THREE.CanvasTexture | null = null;
-function getRingTexture(): THREE.CanvasTexture {
-  if (!sharedRingTexture) {
-    const size = 128;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d")!;
-    const lineWidth = size * 0.035;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = lineWidth;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size / 2 - lineWidth, 0, Math.PI * 2);
-    ctx.stroke();
-
-    sharedRingTexture = new THREE.CanvasTexture(canvas);
-    sharedRingTexture.colorSpace = THREE.SRGBColorSpace;
-  }
-  return sharedRingTexture;
-}
-
-// Marks new/full moon days. Shared across every grid mount, never disposed.
-let sharedRingMaterial: THREE.SpriteMaterial | null = null;
-export function getRingMaterial(): THREE.SpriteMaterial {
-  if (!sharedRingMaterial) {
-    sharedRingMaterial = new THREE.SpriteMaterial({
-      map: getRingTexture(),
-      transparent: true,
-      depthTest: false,
-      opacity: 0.32,
-      color: 0xffffff,
-    });
-  }
-  return sharedRingMaterial;
-}
-
 export interface TextTexture {
   texture: THREE.CanvasTexture;
   baseScale: SpriteScale;
