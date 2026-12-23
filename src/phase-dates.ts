@@ -39,3 +39,12 @@ export function phaseEvents(year: number, month0: number | null, timeZone: strin
   }
   return events;
 }
+
+// The month whose phases are worth listing today: this one, until its last
+// phase is behind us.
+export function monthOfNextPhase(now: Date, timeZone: string): { year: number; month0: number } {
+  const { year, month0 } = zonedDate(now, timeZone);
+  const last = phaseEvents(year, month0, timeZone).at(-1)!;
+  if (last.time >= now || zonedDate(last.time, timeZone).day === zonedDate(now, timeZone).day) return { year, month0 };
+  return month0 === 11 ? { year: year + 1, month0: 0 } : { year, month0: month0 + 1 };
+}

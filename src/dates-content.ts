@@ -28,20 +28,16 @@ function phaseTimeFormatter(locale: Locale, timeZone: string): (date: Date) => s
   };
 }
 
-function isoDate(date: Date, timeZone: string): string {
-  const { year, month0, day } = zonedDate(date, timeZone);
-  return [year, month0 + 1, day].map((n) => String(n).padStart(2, "0")).join("-");
-}
-
-// The links to days are nofollow because every one of them is the home page
-// to a crawler, and there are thousands.
+// The links to days are nofollow because a crawler gets the month's page from
+// each, and there are several times more of them than of real pages.
 function phaseList(locale: Locale, events: PhaseEvent[], timeZone: string): string {
   const format = phaseTimeFormatter(locale, timeZone);
   const items = events.map((e) => {
     const notes = e.quarter === 2 ? fullMoonNotes(locale, e.time, timeZone).join(" · ") : "";
-    const day = isoDate(e.time, timeZone);
+    const route = zonedDate(e.time, timeZone);
     return (
-      `<li class="phase-${e.quarter}"><a href="${escapeHtml(dayPath(locale, day))}" data-day="${day}" rel="nofollow">` +
+      `<li class="phase-${e.quarter}"><a href="${escapeHtml(dayPath(locale, route))}"` +
+      ` data-year="${route.year}" data-month="${route.month0}" data-day="${route.day}" rel="nofollow">` +
       `<span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
       `<time datetime="${e.time.toISOString()}">${escapeHtml(format(e.time))}</time>` +
       (notes && `<span class="phase-notes">${escapeHtml(notes)}</span>`) +

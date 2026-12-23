@@ -4,7 +4,8 @@ import type { Locale } from "./locales/index.js";
 import { routeKey, type GridRoute } from "./routes.js";
 
 export interface DatesPanel {
-  // The grid on screen, or null outside the grid views (which closes it).
+  // The grid whose dates it lists, or null where it isn't offered (which
+  // closes it).
   setRoute(route: GridRoute | null): void;
 }
 
@@ -95,15 +96,12 @@ export function createDatesPanel({
   content.addEventListener("click", (e) => {
     const file = (e.target as Element).closest<HTMLAnchorElement>("a[data-calendar-file]");
     if (file) return onCalendarFile(Number(file.dataset.calendarFile));
-    const link = (e.target as Element).closest<HTMLAnchorElement>("a[data-year], a[data-day]");
+    const link = (e.target as Element).closest<HTMLAnchorElement>("a[data-year]");
     if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    if (link.dataset.day) {
-      const [year, month, day] = link.dataset.day.split("-").map(Number);
-      return onOpenDay(new Date(year!, month! - 1, day));
-    }
-    const month = link.dataset.month;
-    onNavigate({ year: Number(link.dataset.year), month0: month === undefined ? null : Number(month) });
+    const { year, month, day } = link.dataset;
+    if (day) onOpenDay(new Date(Number(year), Number(month), Number(day)));
+    else onNavigate({ year: Number(year), month0: month === undefined ? null : Number(month) });
   });
 
   return {

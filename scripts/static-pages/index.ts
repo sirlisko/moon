@@ -7,6 +7,7 @@ import { FIRST_PAGE_YEAR, LAST_PAGE_YEAR, calendarFilePath, gridPath, hasPage, p
 import { renderCalendarFile } from "./calendar-file.js";
 import { dialogCopy } from "./dialogs/index.js";
 import { ORIGIN, renderPage, type PageSpec } from "./html.js";
+import { redirectRules } from "./redirects.js";
 import { renderSiteLinks } from "./site-links.js";
 
 function gridRoutes(): GridRoute[] {
@@ -55,12 +56,6 @@ function calendarFiles(): { path: string; render: () => string }[] {
       render: () => renderCalendarFile(locale, year),
     }))
   );
-}
-
-// Netlify serves an existing file before looking at these, so they only catch
-// paths without a page, such as a year out of range.
-function notFoundRules(locales: Locale[]): string {
-  return locales.map((l) => `/${l.section}/* /404-${l.code}.html 404\n`).join("");
 }
 
 function pageAt(pathname: string): PageSpec {
@@ -123,7 +118,7 @@ export function staticPages(): Plugin {
       for (const locale of localized) {
         writeFileSync(join(outDir, `404-${locale.code}.html`), renderPage(template, notFoundPage(locale)));
       }
-      writeFileSync(join(outDir, "_redirects"), notFoundRules(localized));
+      writeFileSync(join(outDir, "_redirects"), redirectRules());
       writeFileSync(join(outDir, "sitemap.xml"), sitemap(pages.map((p) => p.path)));
       this.info?.(`static-pages: wrote ${pages.length} pages`);
     },

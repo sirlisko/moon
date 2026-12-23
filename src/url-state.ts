@@ -1,14 +1,7 @@
 import { localNoon } from "./astronomy.js";
 import type { Locale } from "./locales/index.js";
-import { gridPath, hasPage, parsePath } from "./routes.js";
+import { dayPath, gridPath, hasPage, parsePath } from "./routes.js";
 import type { AppState, AppView } from "./types.js";
-
-function formatISODate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
 
 function formatTime(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
@@ -38,69 +31,65 @@ function writeUrl(url: string, mode: HistoryMode, entry: HistoryEntry | null = n
   else window.history.replaceState(entry, "", url);
 }
 
-// Keeps the URL a shareable/bookmarkable reflection of `state`. Uses
-// `window.location` explicitly — a bare `location` would resolve to
-// main.js's geolocation state object instead, wherever this is called from.
-// Year and month views get the prerendered page's path when there is one;
-// everything else is a query on the locale's home page.
+// The address of what `state` shows, in any language: a path wherever there's
+// a page to serve there, else a query on the locale's home page.
+export function viewPath(state: AppState, locale: Locale): string {
+  const { view, year, month, detailDate, detailTime } = state;
+  if (view === "detail" && detailDate) {
+    const path = dayPath(locale, {
+      year: detailDate.getFullYear(),
+      month0: detailDate.getMonth(),
+      day: detailDate.getDate(),
+    });
+    if (detailTime === null) return path;
+    return `${path}${path.includes("?") ? "&" : "?"}time=${formatTime(detailTime)}`;
+  }
+  if (view !== "month" && view !== "year") return locale.homePath;
+  if (hasPage(year)) return gridPath(locale, { year, month0: view === "month" ? month : null });
+  return `${locale.homePath}?view=${view}&year=${year}${view === "month" ? `&month=${month + 1}` : ""}`;
+}
+
+// Keeps the URL a shareable/bookmarkable reflection of `state`.
 export function syncUrl(state: AppState, locale: Locale, mode: HistoryMode): void {
-  const grid = state.view === "month" || state.view === "year";
-  if (grid && hasPage(state.year)) {
-    const month0 = state.view === "month" ? state.month : null;
-    writeUrl(gridPath(locale, { year: state.year, month0 }), mode);
-    return;
-  }
-  const params = new URLSearchParams();
-  if (state.view === "month") {
-    params.set("view", "month");
-    params.set("year", String(state.year));
-    params.set("month", String(state.month + 1));
-  } else if (state.view === "year") {
-    params.set("view", "year");
-    params.set("year", String(state.year));
-  } else if (state.view === "detail" && state.detailDate) {
-    params.set("view", "detail");
-    params.set("date", formatISODate(state.detailDate));
-    if (state.detailTime !== null) params.set("time", formatTime(state.detailTime));
-  }
-  // "today" needs no params — it's the default landing state.
-  // ":" is legal in a query string; left encoded, a shared time reads "06%3A30".
-  const qs = params.toString().replace(/%3A/g, ":");
-  writeUrl(qs ? `${locale.homePath}?${qs}` : locale.homePath, mode, { returnTo: state.returnTo });
+  writeUrl(viewPath(state, locale), mode, state.view === "detail" ? { returnTo: state.returnTo } : null);
 }
 
 // Restores state from the URL, on load or on the browser's Back, mutating `state` in
 // place and calling `setView` for whichever view it resolves to, falling
 // back to "today" for anything missing or malformed.
 export function setViewFromUrl(state: AppState, setView: (view: AppView) => void): void {
-  const { grid } = parsePath(window.location.pathname);
+  const { grid, day } = parsePath(window.location.pathname);
+  const params = new URLSearchParams(window.location.search);
+
+  function openDay(year: number, month0: number, dayOfMonth: number) {
+    state.detailDate = localNoon(year, month0, dayOfMonth);
+    state.detailTime = parseTime(params.get("time"));
+    // A direct link has no "came from" grid — send it to that date's month
+    // view, unless this history entry remembers one. onBack only reads state.returnTo.view and
+    // relies on state.year/month already being right (true for normal
+    // in-app navigation, since they're otherwise untouched while in
+    // "detail" — so they must be set explicitly here too).
+    state.year = year;
+    state.month = month0;
+    const entry = window.history.state as HistoryEntry | null;
+    state.returnTo = entry?.returnTo ?? { view: "month", year, month: month0 };
+    setView("detail");
+  }
+
   if (grid) {
+    if (grid.month0 !== null && day !== null) return openDay(grid.year, grid.month0, day);
     state.year = grid.year;
     if (grid.month0 !== null) state.month = grid.month0;
     setView(grid.month0 === null ? "year" : "month");
     return;
   }
-  const params = new URLSearchParams(window.location.search);
+
+  // What links from before days had a path look like, and years without pages.
   const view = params.get("view");
   const dateParam = params.get("date");
-
   if (view === "detail" && dateParam) {
     const [y, m, d] = dateParam.split("-").map(Number);
-    if (y && m && d && m >= 1 && m <= 12 && d >= 1) {
-      state.detailDate = localNoon(y, m - 1, d);
-      state.detailTime = parseTime(params.get("time"));
-      // A direct link has no "came from" grid — send it to that date's month
-      // view, unless this history entry remembers one. onBack only reads state.returnTo.view and
-      // relies on state.year/month already being right (true for normal
-      // in-app navigation, since they're otherwise untouched while in
-      // "detail" — so they must be set explicitly here too).
-      state.year = y;
-      state.month = m - 1;
-      const entry = window.history.state as HistoryEntry | null;
-      state.returnTo = entry?.returnTo ?? { view: "month", year: y, month: m - 1 };
-      setView("detail");
-      return;
-    }
+    if (y && m && d && m >= 1 && m <= 12 && d >= 1) return openDay(y, m - 1, d);
   } else if (view === "month") {
     const y = Number(params.get("year"));
     const m = Number(params.get("month"));

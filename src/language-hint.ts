@@ -1,9 +1,9 @@
 import { icon } from "./icons.js";
 import { LOCALES, type Locale } from "./locales/index.js";
-import { gridPath, hasPage, type GridRoute } from "./routes.js";
 
 export interface LanguageHint {
-  update(route: GridRoute | null): void;
+  // `pathIn` is where the view on screen lives in another language.
+  update(pathIn: (locale: Locale) => string): void;
 }
 
 const SEEN_KEY = "moon:languageHintSeen";
@@ -52,8 +52,8 @@ export function createLanguageHint(
   setTimeout(() => hint.remove(), VISIBLE_MS);
 
   return {
-    update(route) {
-      link.href = route && hasPage(route.year) ? gridPath(target, route) : target.homePath;
+    update(pathIn) {
+      link.href = pathIn(target);
       hint.style.top = `${getTopInset()}px`;
     },
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { phaseEvents } from "./phase-dates.js";
+import { monthOfNextPhase, phaseEvents } from "./phase-dates.js";
 
 const fullMoonDays = (year: number, month0: number, timeZone: string) =>
   phaseEvents(year, month0, timeZone)
@@ -29,5 +29,19 @@ describe("phaseEvents", () => {
     expect(lastQuarters(2, "UTC")).toBe(2);
     expect(lastQuarters(2, "Europe/Berlin")).toBe(1);
     expect(lastQuarters(3, "Europe/Berlin")).toBe(2);
+  });
+});
+
+describe("monthOfNextPhase", () => {
+  // December 2026's last phase is the last quarter of the 30th, at 18:59 UTC.
+  const listedOn = (iso: string) => monthOfNextPhase(new Date(iso), "UTC");
+
+  it("stays on the month through the day of its last phase", () => {
+    expect(listedOn("2026-12-01T00:00:00Z")).toEqual({ year: 2026, month0: 11 });
+    expect(listedOn("2026-12-30T23:30:00Z")).toEqual({ year: 2026, month0: 11 });
+  });
+
+  it("moves on once no phase is left, into the next year too", () => {
+    expect(listedOn("2026-12-31T00:30:00Z")).toEqual({ year: 2027, month0: 0 });
   });
 });
