@@ -1,5 +1,6 @@
 import {
   ApsisKind,
+  EclipticGeoMoon,
   Libration,
   NextLunarApsis,
   SearchLunarApsis,
@@ -7,7 +8,7 @@ import {
   Seasons,
 } from "astronomy-engine";
 import type { Locale } from "./locales/index.js";
-import { phaseEvents, zonedYearMonth } from "./phase-dates.js";
+import { phaseEvents, zonedDate } from "./phase-dates.js";
 
 const DAY_MS = 86_400_000;
 const HALF_LUNATION_MS = (29.53 / 2) * DAY_MS;
@@ -15,6 +16,9 @@ const HALF_LUNATION_MS = (29.53 / 2) * DAY_MS;
 // the press go by (Nolle's, as Espenak applies it): a full moon at least 90%
 // of the way from that orbit's farthest point to its closest.
 const SUPERMOON_CLOSENESS = 0.9;
+// This far off the Sun's path the Moon misses Earth's shadow altogether; even
+// the faintest eclipses stay within 1.6°.
+const NO_ECLIPSE_LATITUDE = 2;
 
 export type EclipseKind = "penumbral" | "partial" | "total";
 
@@ -24,10 +28,11 @@ export interface FullMoon {
   name: number | "corn" | "blue";
   supermoon: boolean;
   eclipse: EclipseKind | null;
+  distanceKm: number;
 }
 
 function nameOf(time: Date, timeZone: string): FullMoon["name"] {
-  const { year, month0 } = zonedYearMonth(time, timeZone);
+  const { year, month0 } = zonedDate(time, timeZone);
   const isSecond = phaseEvents(year, month0, timeZone).some(
     (e) => e.quarter === 2 && time.getTime() - e.time.getTime() > DAY_MS
   );
@@ -59,23 +64,25 @@ function isSupermoon(time: Date): boolean {
 }
 
 function eclipseAt(time: Date): EclipseKind | null {
+  // Without this the search runs on to the next eclipse, months away.
+  if (Math.abs(EclipticGeoMoon(time).lat) > NO_ECLIPSE_LATITUDE) return null;
   const eclipse = SearchLunarEclipse(new Date(time.getTime() - DAY_MS));
   if (Math.abs(eclipse.peak.date.getTime() - time.getTime()) > DAY_MS) return null;
   return eclipse.kind as EclipseKind;
 }
 
-type Sight = Pick<FullMoon, "supermoon" | "eclipse">;
-const sights = new Map<number, Sight>();
+export type FullMoonSight = Omit<FullMoon, "name">;
+const sights = new Map<number, FullMoonSight>();
 
 // The same wherever it's seen from, and slow to work out: remembered, since
 // the time slider asks again on every tick and the build in every language.
-function sightOf(time: Date): Sight {
+export function fullMoonSight(time: Date): FullMoonSight {
   // To the minute: searches started from different dates agree on the instant
   // only to within a second or so.
   const key = Math.round(time.getTime() / 60_000);
   let sight = sights.get(key);
   if (!sight) {
-    sight = { supermoon: isSupermoon(time), eclipse: eclipseAt(time) };
+    sight = { supermoon: isSupermoon(time), eclipse: eclipseAt(time), distanceKm: Libration(time).dist_km };
     sights.set(key, sight);
   }
   return sight;
@@ -83,14 +90,19 @@ function sightOf(time: Date): Sight {
 
 // `time` is the exact instant of a full moon.
 export function fullMoonAt(time: Date, timeZone: string): FullMoon {
-  return { name: nameOf(time, timeZone), ...sightOf(time) };
+  return { name: nameOf(time, timeZone), ...fullMoonSight(time) };
+}
+
+export function fullMoonName(locale: Locale, name: FullMoon["name"]): string {
+  const copy = locale.fullMoons;
+  return typeof name === "number" ? copy.byMonth[name]! : copy[name];
 }
 
 // What's worth saying about a full moon: "Cold Moon", "supermoon", …
 export function fullMoonNotes(locale: Locale, time: Date, timeZone: string): string[] {
   const { name, supermoon, eclipse } = fullMoonAt(time, timeZone);
   const copy = locale.fullMoons;
-  const notes = [typeof name === "number" ? copy.byMonth[name]! : copy[name]];
+  const notes = [fullMoonName(locale, name)];
   if (supermoon) notes.push(copy.supermoon);
   if (eclipse) notes.push(copy.eclipse[eclipse]);
   return notes;

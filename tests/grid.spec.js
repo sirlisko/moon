@@ -22,6 +22,17 @@ test("Month view URL loads directly into that month", async ({ page }) => {
   await expect(page.locator('button[data-view="month"]')).toHaveClass(/active/);
 });
 
+test("a full moon's day says its name and time when focused, and an ordinary day doesn't", async ({ page }) => {
+  await page.goto("/?view=month&year=2026&month=1");
+  await page.locator("#bg").focus();
+  await page.keyboard.press("ArrowRight");
+  const tooltip = page.locator(".grid-tooltip");
+  await expect(tooltip).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(tooltip.locator("div")).toHaveText([/^Full moon at \d/, "Wolf Moon · supermoon"]);
+  await expect(page.locator(".sr-only")).toContainText(/Full moon at .*Wolf Moon · supermoon\./);
+});
+
 test("Print button opens an email signup and tracks interest without the address", async ({ page }) => {
   await page.addInitScript(() => {
     window.__events = [];

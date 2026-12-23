@@ -1,4 +1,5 @@
 import type { EclipseKind } from "../full-moons.js";
+import type { AboutFullMoons } from "./full-moons/types.js";
 import type { UiCopy } from "./ui/types.js";
 
 export type LocaleCode = "en" | "de" | "it" | "es" | "fr" | "pt";
@@ -41,6 +42,7 @@ export interface Locale {
     blue: string;
     supermoon: string;
     eclipse: Record<EclipseKind, string>;
+    about: AboutFullMoons;
   };
   // The link to a year's phases as a file for calendar apps.
   calendarFile(year: number): string;

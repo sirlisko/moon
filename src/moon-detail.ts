@@ -57,6 +57,7 @@ export interface MoonDetailViewOptions {
   // Names where onBack actually goes (worded by main.js); unused without it.
   backLabel?: string;
   onRequestLocation?: () => void;
+  onExplainFullMoon: (time: Date) => void;
   // Live-only, like the compass it feeds (see MoonHudOptions).
   orientation?: OrientationState;
   onRequestOrientation?: () => void;
@@ -108,6 +109,7 @@ export function createMoonDetailView({
   from = null,
   backLabel = "",
   onRequestLocation,
+  onExplainFullMoon,
   orientation,
   onRequestOrientation,
   onStopOrientation,
@@ -307,6 +309,7 @@ export function createMoonDetailView({
             : undefined,
         back: onBack ? { label: backLabel, onClick: goBack } : undefined,
         onRequestLocation: () => onRequestLocation?.(),
+        onExplainFullMoon,
         onResetView: () => {
           camera.position.copy(DEFAULT_CAMERA_POSITION);
           controls!.update();

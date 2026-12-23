@@ -1,4 +1,4 @@
-import { escapeHtml } from "../../src/dates-content.js";
+import { escapeHtml } from "../../src/escape-html.js";
 import { LOCALES, type Locale } from "../../src/locales/index.js";
 import { capitalize } from "../../src/locales/text.js";
 import { FIRST_PAGE_YEAR, LAST_PAGE_YEAR, gridPath } from "../../src/routes.js";

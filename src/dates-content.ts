@@ -1,15 +1,13 @@
+import { escapeHtml } from "./escape-html.js";
+import { renderFullMoonGuide } from "./full-moon-guide.js";
 import { fullMoonNotes } from "./full-moons.js";
 import { capitalize } from "./locales/text.js";
 import { gridPageCopy, monthName, type Locale } from "./locales/index.js";
-import { phaseEvents, type PhaseEvent } from "./phase-dates.js";
-import { calendarFilePath, gridPath, hasPage, type GridRoute } from "./routes.js";
+import { phaseEvents, zonedDate, type PhaseEvent } from "./phase-dates.js";
+import { calendarFilePath, dayPath, gridPath, hasPage, type GridRoute } from "./routes.js";
 
 // Built as a string rather than DOM nodes because the build writes the same
 // markup into every prerendered page that the app renders at runtime.
-
-export function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
 
 function link(locale: Locale, route: GridRoute, label: string, rel = ""): string {
   if (!hasPage(route.year)) return "";
@@ -30,18 +28,34 @@ function phaseTimeFormatter(locale: Locale, timeZone: string): (date: Date) => s
   };
 }
 
+function isoDate(date: Date, timeZone: string): string {
+  const { year, month0, day } = zonedDate(date, timeZone);
+  return [year, month0 + 1, day].map((n) => String(n).padStart(2, "0")).join("-");
+}
+
+// The links to days are nofollow because every one of them is the home page
+// to a crawler, and there are thousands.
 function phaseList(locale: Locale, events: PhaseEvent[], timeZone: string): string {
   const format = phaseTimeFormatter(locale, timeZone);
   const items = events.map((e) => {
     const notes = e.quarter === 2 ? fullMoonNotes(locale, e.time, timeZone).join(" · ") : "";
+    const day = isoDate(e.time, timeZone);
     return (
-      `<li class="phase-${e.quarter}"><span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
+      `<li class="phase-${e.quarter}"><a href="${escapeHtml(dayPath(locale, day))}" data-day="${day}" rel="nofollow">` +
+      `<span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
       `<time datetime="${e.time.toISOString()}">${escapeHtml(format(e.time))}</time>` +
       (notes && `<span class="phase-notes">${escapeHtml(notes)}</span>`) +
-      `</li>`
+      `</a></li>`
     );
   });
   return `<ul class="phase-list">${items.join("")}</ul>`;
+}
+
+// Only under a single month: a whole year would explain a dozen in a row.
+function monthPhases(locale: Locale, year: number, month0: number, timeZone: string): string {
+  const events = phaseEvents(year, month0, timeZone);
+  const fullMoons = events.filter((e) => e.quarter === 2).map((e) => e.time);
+  return phaseList(locale, events, timeZone) + renderFullMoonGuide(locale, fullMoons, timeZone);
 }
 
 function label(locale: Locale, route: GridRoute): string {
@@ -90,10 +104,9 @@ export function renderDatesContent(locale: Locale, route: GridRoute, timeZone = 
   const body =
     route.month0 === null
       ? [...Array(12).keys()].map((m) => monthSection(locale, route.year, m, timeZone)).join("")
-      : phaseList(locale, phaseEvents(route.year, route.month0, timeZone), timeZone);
+      : monthPhases(locale, route.year, route.month0, timeZone);
   return (
     `<h2 id="dates-title">${escapeHtml(copy.heading)}</h2>` +
-    `<p class="dates-intro">${escapeHtml(copy.intro)}</p>` +
     body +
     `<p class="dates-note">${escapeHtml(note)}</p>` +
     calendarFileLink(locale, route.year) +

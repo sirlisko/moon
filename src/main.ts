@@ -9,6 +9,7 @@ import { createOrientationState } from "./orientation.js";
 import { syncUrl, setViewFromUrl, type HistoryMode } from "./url-state.js";
 import { createChromeButtons } from "./chrome-buttons.js";
 import { createPrintSignup } from "./print-signup.js";
+import { createFullMoonDialog } from "./full-moon-dialog.js";
 import { createDatePicker } from "./date-picker.js";
 import { track, trackPageview } from "./analytics.js";
 import { createDatesPanel } from "./dates-panel.js";
@@ -320,6 +321,12 @@ function goToDetail(date: Date, origin: MoonOrigin | null = null, time: number |
 }
 
 const printSignup = createPrintSignup(locale);
+const fullMoonDialog = createFullMoonDialog(locale);
+
+function explainFullMoon(time: Date) {
+  track("full-moon-guide", { view: state.view });
+  fullMoonDialog.open(time);
+}
 
 const chrome = createChromeButtons({
   locale,
@@ -353,6 +360,10 @@ const datesPanel = createDatesPanel({
     state.year = route.year;
     if (route.month0 !== null) state.month = route.month0;
     setView(route.month0 === null ? "year" : "month");
+  },
+  onOpenDay: (date) => {
+    track("open-day", { from: "dates" });
+    goToDetail(date);
   },
   onCalendarFile: (year) => track("calendar-file", { year }),
 });
@@ -407,6 +418,7 @@ function setView(kind: AppView, historyMode: HistoryMode = "push") {
       live: true,
       onBack: null,
       onRequestLocation: () => requestLocation(() => onLocationChange(false)),
+      onExplainFullMoon: explainFullMoon,
       orientation,
       onRequestOrientation: () => requestOrientation(onOrientationChange),
       onStopOrientation: stopOrientation,
@@ -469,6 +481,7 @@ function setView(kind: AppView, historyMode: HistoryMode = "push") {
       },
       backLabel: backLabel(),
       onRequestLocation: () => requestLocation(() => onLocationChange(false)),
+      onExplainFullMoon: explainFullMoon,
       announce,
       getTopInset: chrome.getTopInset,
       getIconRow: chrome.getIconRow,
@@ -504,6 +517,7 @@ function restoreFromUrl() {
 restoreFromUrl();
 window.addEventListener("popstate", () => {
   datePicker.close();
+  fullMoonDialog.close();
   restoreFromUrl();
 });
 animate();
@@ -524,7 +538,7 @@ window.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if (state.view !== "today" && state.view !== "detail") return;
   if (datePicker.isOpen()) return;
-  if ((e.target as Element).closest("input, textarea, select, [role=dialog]")) return;
+  if ((e.target as Element).closest("input, textarea, select, dialog, [role=dialog]")) return;
   e.preventDefault();
   stepNav(e.key === "ArrowLeft" ? -1 : 1, "key");
 });

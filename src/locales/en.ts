@@ -1,3 +1,4 @@
+import { en as about } from "./full-moons/en.js";
 import { joinList } from "./text.js";
 import type { Locale } from "./types.js";
 import { en as ui } from "./ui/en.js";
@@ -33,6 +34,7 @@ export const en: Locale = {
       partial: "partial lunar eclipse",
       total: "total lunar eclipse",
     },
+    about,
   },
   calendarFile: (y) => `Add the ${y} phases to your calendar (.ics)`,
   firstWeekday: 0,

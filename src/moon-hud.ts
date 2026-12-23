@@ -1,6 +1,6 @@
 import { setIconLabel } from "./icons.js";
 import type { Locale } from "./locales/index.js";
-import { TIME_STEP } from "./moon-readout.js";
+import { TIME_STEP, type ReadoutLines } from "./moon-readout.js";
 import type { OrientationState } from "./orientation.js";
 import { createSkyCompass, type SkyTarget } from "./sky-compass.js";
 import type { LocationStatus } from "./types.js";
@@ -19,6 +19,7 @@ export interface MoonHudOptions {
   back?: { label: string; onClick: () => void };
   onRequestLocation: () => void;
   onResetView: () => void;
+  onExplainFullMoon: (time: Date) => void;
   announce?: (text: string) => void;
   // Live pixel measurement (from chrome-buttons.js) of the safe top offset
   // below the nav pill and icon cluster — both back-button and reset-button
@@ -32,7 +33,7 @@ export interface MoonHudOptions {
 }
 
 export interface MoonHud {
-  setLines(lines: string[]): void;
+  setLines(lines: ReadoutLines): void;
   setTime(at: Date, text: string): void;
   setLocation(status: LocationStatus, hasPosition: boolean): void;
   setBackLabel(text: string): void;
@@ -68,6 +69,28 @@ function createTimeSlider(label: string, onPick: (minutes: number) => void) {
   return { control, input };
 }
 
+// The button outlives each update instead of being written with the lines
+// around it: a live view's refresh would otherwise take the focus from it.
+function createReadoutLabel(onExplainFullMoon: (time: Date) => void) {
+  const label = document.createElement("div");
+  label.className = "moon-label";
+  const above = document.createElement("div");
+  const below = document.createElement("div");
+  let time: Date | null = null;
+  const button = createButton("full-moon-button", "", () => time && onExplainFullMoon(time));
+  button.setAttribute("aria-haspopup", "dialog");
+  label.append(above, button, below);
+
+  function setLines({ above: before, fullMoon, below: after }: ReadoutLines) {
+    above.innerHTML = before.join("<br>");
+    below.innerHTML = after.join("<br>");
+    time = fullMoon?.time ?? null;
+    button.hidden = !fullMoon;
+    button.textContent = fullMoon?.text ?? "";
+  }
+  return { label, setLines };
+}
+
 // Everything drawn in HTML around the Moon. The readout is stacked in a
 // bottom-anchored flex column so the buttons and label never overlap
 // regardless of how many lines the label wraps to.
@@ -86,8 +109,7 @@ export function createMoonHud(root: HTMLElement, options: MoonHudOptions): MoonH
     : null;
   if (compass) hud.append(compass.panel, compass.button);
 
-  const label = document.createElement("div");
-  label.className = "moon-label";
+  const { label, setLines } = createReadoutLabel(options.onExplainFullMoon);
   hud.append(label);
 
   const slider = options.onPickTime ? createTimeSlider(ui.timeOfDay, options.onPickTime) : null;
@@ -122,9 +144,7 @@ export function createMoonHud(root: HTMLElement, options: MoonHudOptions): MoonH
   layout();
 
   return {
-    setLines(lines) {
-      label.innerHTML = lines.join("<br>");
-    },
+    setLines,
 
     setTime(at, text) {
       if (!slider) return;
