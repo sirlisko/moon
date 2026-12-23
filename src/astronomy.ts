@@ -35,6 +35,8 @@ export interface MoonVisual {
   phase: number;
   sun: ViewDirection;
   illuminatedPercent: number;
+  // Between the centers of the Earth and the Moon.
+  distanceKm: number;
   libLonRad: number;
   libLatRad: number;
 }
@@ -134,6 +136,7 @@ export function computeMoonVisual(date: Date): MoonVisual {
     phase: moonPhase(date),
     sun: sunFromMoon(date),
     illuminatedPercent: Math.round(illum.phase_fraction * 100),
+    distanceKm: lib.dist_km,
     libLonRad: lib.elon * (Math.PI / 180),
     libLatRad: lib.elat * (Math.PI / 180),
   };

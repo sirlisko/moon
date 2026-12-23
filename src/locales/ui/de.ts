@@ -48,6 +48,7 @@ export const de: UiCopy = {
   now: "jetzt",
   tomorrow: "morgen",
   inDays: (n) => `in ${n} ${n === 1 ? "Tag" : "Tagen"}`,
+  distance: (km) => `${km} entfernt`,
   highest: "höchster Stand",
   timeOfDay: "Uhrzeit",
   timeAtHighest: (time) => `${time} Uhr, Mond am höchsten Stand`,

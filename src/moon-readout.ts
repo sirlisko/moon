@@ -50,6 +50,7 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
   const { ui } = locale;
   const lang = browserLang(locale);
   const timeFormat = new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit" });
+  const distanceFormat = new Intl.NumberFormat(lang, { style: "unit", unit: "kilometer", maximumSignificantDigits: 4 });
   const phaseDayFormat = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" });
 
   function phase({ phase, illuminatedPercent }: MoonState): string {
@@ -68,7 +69,8 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
 
   // ↑/↓ rather than "Moonrise"/"Moonset" — same info, far less width, which
   // matters a lot once this is stacked 3 lines deep on a phone.
-  function riseAndSet({ moonrise, moonset }: MoonState): string {
+  function riseAndSet({ moonrise, moonset }: MoonState): string | null {
+    if (!moonrise && !moonset) return null;
     const rise = moonrise ? `↑ ${timeFormat.format(moonrise)}` : ui.noRise(live);
     const set = moonset ? `↓ ${timeFormat.format(moonset)}` : ui.noSet(live);
     return `${rise} · ${set}`;
@@ -99,11 +101,14 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
     // the time shown goes last, right above the slider that sets it — the
     // slider has no readout of its own.
     lines(state, moment, status) {
+      const distance = ui.distance(distanceFormat.format(state.distanceKm));
       const lines: (string | null)[] = [phase(state), nextPhase(moment.at)];
       if (state.horizon) {
-        if (state.moonrise || state.moonset) lines.push(riseAndSet(state));
+        // Sharing a line keeps the stack short on a phone.
+        lines.push([riseAndSet(state), distance].filter(Boolean).join(" · "));
         lines.push(position(state.horizon, moment));
       } else {
+        lines.push(distance);
         lines.push(locationProblem(status));
         if (!live) lines.push(capitalize(ui.at(timeFormat.format(moment.at))));
       }
