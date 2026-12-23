@@ -17,5 +17,15 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Headless Chromium draws WebGL on the CPU by default, slowly enough
+        // to time tests out when several run at once.
+        launchOptions: { args: process.platform === "darwin" ? ["--use-angle=metal"] : [] },
+      },
+    },
+  ],
 });
