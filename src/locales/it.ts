@@ -20,6 +20,21 @@ export const it: Locale = {
   timeZoneNote: "Orari espressi in ora italiana.",
   localTimeNote: (city) => `Orari nel tuo fuso orario (${city}).`,
   quarterNames: ["Luna nuova", "Primo quarto", "Luna piena", "Ultimo quarto"],
+  fullMoons: {
+    byMonth: [
+      "Luna del Lupo", "Luna della Neve", "Luna del Verme", "Luna Rosa",
+      "Luna dei Fiori", "Luna delle Fragole", "Luna del Cervo", "Luna dello Storione",
+      "Luna del Raccolto", "Luna del Cacciatore", "Luna del Castoro", "Luna Fredda",
+    ],
+    corn: "Luna del Mais",
+    blue: "Luna Blu",
+    supermoon: "superluna",
+    eclipse: {
+      penumbral: "eclissi lunare penombrale",
+      partial: "eclissi lunare parziale",
+      total: "eclissi lunare totale",
+    },
+  },
   firstWeekday: 1,
   firstDay: "1°",
   phaseTime: (date, time) => `${date} alle ${time}`,

@@ -1,3 +1,4 @@
+import { fullMoonNotes } from "./full-moons.js";
 import { capitalize } from "./locales/text.js";
 import { gridPageCopy, monthName, type Locale } from "./locales/index.js";
 import { phaseEvents, type PhaseEvent } from "./phase-dates.js";
@@ -31,11 +32,15 @@ function phaseTimeFormatter(locale: Locale, timeZone: string): (date: Date) => s
 
 function phaseList(locale: Locale, events: PhaseEvent[], timeZone: string): string {
   const format = phaseTimeFormatter(locale, timeZone);
-  const items = events.map(
-    (e) =>
+  const items = events.map((e) => {
+    const notes = e.quarter === 2 ? fullMoonNotes(locale, e.time, timeZone).join(" · ") : "";
+    return (
       `<li class="phase-${e.quarter}"><span class="phase-name">${escapeHtml(locale.quarterNames[e.quarter])}</span>` +
-      `<time datetime="${e.time.toISOString()}">${escapeHtml(format(e.time))}</time></li>`
-  );
+      `<time datetime="${e.time.toISOString()}">${escapeHtml(format(e.time))}</time>` +
+      (notes && `<span class="phase-notes">${escapeHtml(notes)}</span>`) +
+      `</li>`
+    );
+  });
   return `<ul class="phase-list">${items.join("")}</ul>`;
 }
 

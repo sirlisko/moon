@@ -1,5 +1,6 @@
 import { azimuthToCompass, getPhaseName, moonTransit, nextPrincipalPhase } from "./astronomy.js";
-import type { MoonState, ObserverCoords } from "./astronomy.js";
+import type { MoonState, ObserverCoords, PrincipalPhase } from "./astronomy.js";
+import { fullMoonNotes } from "./full-moons.js";
 import { browserLang } from "./locales/browser-lang.js";
 import type { Locale } from "./locales/index.js";
 import { capitalize } from "./locales/text.js";
@@ -50,6 +51,7 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
   const { ui } = locale;
   const lang = browserLang(locale);
   const timeFormat = new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit" });
+  const { timeZone } = timeFormat.resolvedOptions();
   const distanceFormat = new Intl.NumberFormat(lang, { style: "unit", unit: "kilometer", maximumSignificantDigits: 4 });
   const phaseDayFormat = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" });
 
@@ -57,8 +59,19 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
     return `${ui.phaseNames[getPhaseName(phase)]} · ${ui.illuminated(illuminatedPercent)}`;
   }
 
+  // Tonight's full moon stays the news after its exact moment has passed, so
+  // the search starts from the day's own midnight.
+  function principalPhase(at: Date): PrincipalPhase {
+    return nextPrincipalPhase(new Date(at.getFullYear(), at.getMonth(), at.getDate()));
+  }
+
+  function fullMoon(at: Date): string | null {
+    const { kind, time } = principalPhase(at);
+    return kind === "full" ? fullMoonNotes(locale, time, timeZone).join(" · ") : null;
+  }
+
   function nextPhase(after: Date): string {
-    const next = nextPrincipalPhase(after);
+    const next = principalPhase(after);
     const name = next.kind === "full" ? ui.fullMoon : ui.newMoon;
     const days = calendarDaysBetween(after, next.time);
     const time = ui.at(timeFormat.format(next.time));
@@ -102,7 +115,7 @@ export function createMoonReadout(locale: Locale, live: boolean): MoonReadout {
     // slider has no readout of its own.
     lines(state, moment, status) {
       const distance = ui.distance(distanceFormat.format(state.distanceKm));
-      const lines: (string | null)[] = [phase(state), nextPhase(moment.at)];
+      const lines: (string | null)[] = [phase(state), nextPhase(moment.at), fullMoon(moment.at)];
       if (state.horizon) {
         // Sharing a line keeps the stack short on a phone.
         lines.push([riseAndSet(state), distance].filter(Boolean).join(" · "));

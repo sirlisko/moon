@@ -19,6 +19,21 @@ export const es: Locale = {
   timeZoneNote: "Horas en hora peninsular española.",
   localTimeNote: (city) => `Horas en tu zona horaria (${city}).`,
   quarterNames: ["Luna nueva", "Cuarto creciente", "Luna llena", "Cuarto menguante"],
+  fullMoons: {
+    byMonth: [
+      "Luna del Lobo", "Luna de Nieve", "Luna del Gusano", "Luna Rosa",
+      "Luna de las Flores", "Luna de Fresa", "Luna del Ciervo", "Luna del Esturión",
+      "Luna de la Cosecha", "Luna del Cazador", "Luna del Castor", "Luna Fría",
+    ],
+    corn: "Luna del Maíz",
+    blue: "Luna Azul",
+    supermoon: "superluna",
+    eclipse: {
+      penumbral: "eclipse lunar penumbral",
+      partial: "eclipse lunar parcial",
+      total: "eclipse lunar total",
+    },
+  },
   firstWeekday: 1,
   // Intl writes "jue, 7 de enero"; the comma after the weekday reads wrong.
   phaseTime: (date, time) => `${date.replace(",", "")}, ${time} h`,

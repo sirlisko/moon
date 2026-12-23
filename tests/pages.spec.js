@@ -86,3 +86,10 @@ test("the week starts on Monday where the visitor's calendars do", async ({ page
   // 1 January 2027 is a Friday, so four days of December come first.
   await expect(page.locator(".date-picker-days button").nth(4)).toHaveText("1");
 });
+
+test("the dates panel says what is special about a full moon", async ({ page }) => {
+  await page.goto("/calendario-lunare/2026/dicembre/");
+  await page.click("#dates-button");
+  const panel = page.locator("#dates-panel");
+  await expect(panel.locator(".phase-2 .phase-notes")).toHaveText("Luna Fredda · superluna");
+});

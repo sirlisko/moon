@@ -65,3 +65,11 @@ test("the print button is offered for a single date too", async ({ page }) => {
   await page.click("#print-button");
   await expect(page.locator("#print-dialog")).toBeVisible();
 });
+
+test("the evening after a full moon still says so, with its name and distance", async ({ page }) => {
+  await page.goto("/?view=detail&date=2026-12-24&time=21:00");
+  const label = page.locator(".moon-label");
+  await expect(label).toContainText(/Full moon at/);
+  await expect(label).toContainText("Cold Moon · supermoon");
+  await expect(label).toContainText(/35\d,\d00 km away/);
+});

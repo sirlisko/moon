@@ -19,6 +19,21 @@ export const de: Locale = {
   timeZoneNote: "Alle Zeiten in MEZ/MESZ.",
   localTimeNote: (city) => `Zeiten in deiner Zeitzone (${city}).`,
   quarterNames: ["Neumond", "Erstes Viertel", "Vollmond", "Letztes Viertel"],
+  fullMoons: {
+    byMonth: [
+      "Wolfsmond", "Schneemond", "Wurmmond", "Rosa Mond",
+      "Blumenmond", "Erdbeermond", "Bockmond", "Störmond",
+      "Erntemond", "Jägermond", "Bibermond", "Kalter Mond",
+    ],
+    corn: "Maismond",
+    blue: "Blue Moon",
+    supermoon: "Supermond",
+    eclipse: {
+      penumbral: "Halbschattenfinsternis",
+      partial: "partielle Mondfinsternis",
+      total: "totale Mondfinsternis",
+    },
+  },
   firstWeekday: 1,
   phaseTime: (date, time) => `${date} um ${time} Uhr`,
   monthYear: (m, y) => `${m} ${y}`,
