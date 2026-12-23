@@ -31,24 +31,26 @@ test("prints are offered for tonight's Moon, under the current year", async ({ p
 test("the Moon is drawn again after the browser takes the GPU away and gives it back", async ({ page }) => {
   await page.goto("/?view=detail&date=2026-12-24");
   await expect(page.locator("#loading-overlay")).toHaveCount(0);
-  const brightness = () =>
-    page.evaluate(
-      () =>
-        new Promise((resolve) => {
-          // Read in the same task as a frame: the drawing buffer is cleared after it.
-          requestAnimationFrame(() => {
-            const probe = document.createElement("canvas");
-            probe.width = probe.height = 8;
-            const ctx = probe.getContext("2d");
-            const { width, height } = document.querySelector("#bg");
-            ctx.drawImage(document.querySelector("#bg"), width * 0.4, height * 0.4, width * 0.2, height * 0.2, 0, 0, 8, 8);
-            resolve(ctx.getImageData(0, 0, 8, 8).data.reduce((sum, v, i) => (i % 4 === 3 ? sum : sum + v), 0));
-          });
-        })
-    );
   const lose = await page.evaluateHandle(() => document.querySelector("#bg").getContext("webgl2").getExtension("WEBGL_lose_context"));
   await lose.evaluate((extension) => extension.loseContext());
   await page.waitForTimeout(200);
+  // A still Moon is drawn once, and its pixels can only be read during that
+  // frame: watching has to start before the GPU is back.
+  await page.evaluate(() => {
+    const canvas = document.querySelector("#bg");
+    const probe = document.createElement("canvas");
+    probe.width = probe.height = 8;
+    const ctx = probe.getContext("2d");
+    window.__redrawn = false;
+    requestAnimationFrame(function watch() {
+      const { width, height } = canvas;
+      ctx.drawImage(canvas, width * 0.4, height * 0.4, width * 0.2, height * 0.2, 0, 0, 8, 8);
+      window.__redrawn = ctx.getImageData(0, 0, 8, 8).data.some((value, i) => i % 4 !== 3 && value > 0);
+      if (!window.__redrawn) requestAnimationFrame(watch);
+    });
+  });
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.__redrawn)).toBe(false);
   await lose.evaluate((extension) => extension.restoreContext());
-  await expect.poll(brightness).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.__redrawn)).toBe(true);
 });
