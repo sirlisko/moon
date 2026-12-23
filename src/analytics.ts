@@ -19,6 +19,13 @@ declare global {
   }
 }
 
+// What a campaign link carried. Read as the page loads, because the app
+// rewrites the address before its first pageview, which is what Umami reads
+// these from.
+let campaign = new URLSearchParams(
+  [...new URLSearchParams(window.location.search)].filter(([key]) => key.startsWith("utm_"))
+).toString();
+
 // The injected script can run after this module, so anything sent before the
 // page has loaded waits for it. The payload is captured now: by the time it's
 // sent, the URL may already belong to another view.
@@ -33,7 +40,10 @@ function snapshot(): UmamiPayload {
 }
 
 export function trackPageview(): void {
-  send(snapshot());
+  const view = snapshot();
+  if (campaign) view.url += (view.url.includes("?") ? "&" : "?") + campaign;
+  campaign = "";
+  send(view);
 }
 
 export function track(name: string, data?: EventData): void {
