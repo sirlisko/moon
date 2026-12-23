@@ -54,3 +54,12 @@ test("the Moon is drawn again after the browser takes the GPU away and gives it 
   await lose.evaluate((extension) => extension.restoreContext());
   await expect.poll(() => page.evaluate(() => window.__redrawn)).toBe(true);
 });
+
+test("the Moon's image is fetched once, and its relief only after it", async ({ page }) => {
+  const events = [];
+  const nameOf = (request) => request.url().match(/lroc_color|ldem/)?.[0];
+  page.on("request", (request) => nameOf(request) && events.push(`${nameOf(request)} asked`));
+  page.on("requestfinished", (request) => nameOf(request) && events.push(`${nameOf(request)} arrived`));
+  await page.goto("/");
+  await expect.poll(() => events).toEqual(["lroc_color asked", "lroc_color arrived", "ldem asked", "ldem arrived"]);
+});

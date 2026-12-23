@@ -45,7 +45,17 @@ export function onTextureLoad(callback: () => void): void {
 
 export function getDisplacementMap(): THREE.Texture {
   if (!displacementMap) {
-    displacementMap = loader.load(DISPLACEMENT_URL, notifyLoaded); // height data — stays linear
+    const map = new THREE.Texture(); // height data — stays linear
+    displacementMap = map;
+    // Not alongside the color map: on a slow connection sharing it kept the
+    // Moon off the screen for longer, for relief that can follow.
+    onColorMapReady(() =>
+      new THREE.ImageLoader().load(DISPLACEMENT_URL, (image) => {
+        map.image = image;
+        map.needsUpdate = true;
+        notifyLoaded();
+      })
+    );
   }
   return displacementMap;
 }
