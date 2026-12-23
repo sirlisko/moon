@@ -18,4 +18,9 @@ describe("lunarScatter", () => {
     const byAngle = Array.from({ length: 181 }, (_, angle) => lunarScatter(sunAt(angle)));
     byAngle.slice(1).forEach((value, i) => expect(value).toBeLessThanOrEqual(byAngle[i]! + 1e-9));
   });
+
+  it("goes by where the Moon is seen from, for whoever turns it round", () => {
+    const fromTheSide = { x: 1, y: 0, z: 0 };
+    expect(lunarScatter(sunAt(0), fromTheSide)).toBeCloseTo(lunarScatter(sunAt(90)));
+  });
 });

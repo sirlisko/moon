@@ -24,6 +24,9 @@ const EARTHSHINE_COLOR = 0xdfe9ff;
 // reads as the moon changing under you.
 export const SUN_INTENSITY = 4.2;
 
+// Where the Earth is, in both views.
+const EARTH: ViewDirection = { x: 0, y: 0, z: 1 };
+
 // Earthshine irradiance for a sun direction, in the same units as
 // SUN_INTENSITY.
 // Earth is "full" as seen from the Moon exactly when the Moon is new for us
@@ -38,11 +41,12 @@ export function earthshineFromSun(sun: ViewDirection): number {
 // (Lambert), 0 to 1. Dust sends light back where it came from, so a full Moon
 // is as bright at its edge as in the middle, instead of shaded like a ball.
 // McEwen's lunar-Lambert fit to the real Moon, by the angle between the Sun
-// and the Earth as seen from there — up to a limit, since all of it made the
+// and the viewer as seen from there — up to a limit, since all of it made the
 // full Moon's edge brighter than its middle, where photographs have it dimmer.
 const MOST_SCATTER = 0.5;
-export function lunarScatter(sun: ViewDirection): number {
-  const degrees = (Math.acos(Math.max(-1, Math.min(1, sun.z))) * 180) / Math.PI;
+export function lunarScatter(sun: ViewDirection, viewer: ViewDirection = EARTH): number {
+  const cosine = sun.x * viewer.x + sun.y * viewer.y + sun.z * viewer.z;
+  const degrees = (Math.acos(Math.max(-1, Math.min(1, cosine))) * 180) / Math.PI;
   const fit = 1 - 0.019 * degrees + 0.242e-3 * degrees ** 2 - 1.46e-6 * degrees ** 3;
   return Math.max(0, Math.min(MOST_SCATTER, fit));
 }
@@ -169,10 +173,10 @@ function createMoonMaterial(maps: Partial<DetailMaps> & Pick<DetailMaps, "color"
   });
 }
 
-// `sun` in world space, and of unit length.
-export function setSun(material: THREE.ShaderMaterial, sun: ViewDirection): void {
+// Both directions in world space, and of unit length.
+export function setSun(material: THREE.ShaderMaterial, sun: ViewDirection, viewer?: ViewDirection): void {
   material.uniforms.uSunDir!.value.set(sun.x, sun.y, sun.z);
-  material.uniforms.uLunarScatter!.value = lunarScatter(sun);
+  material.uniforms.uLunarScatter!.value = lunarScatter(sun, viewer);
   material.uniforms.uEarthshine!.value = earthshineFromSun(sun);
 }
 

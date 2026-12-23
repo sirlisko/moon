@@ -131,6 +131,7 @@ export function createMoonDetailView({
   const roll = new THREE.Quaternion();
   const moonEuler = new THREE.Euler();
   const sun = new THREE.Vector3();
+  const viewer = new THREE.Vector3();
 
   const cell = from && !prefersReducedMotion() ? from : null;
   // The day as its grid cell drew it — at noon, while this view may be showing
@@ -242,7 +243,7 @@ export function createMoonDetailView({
     // The one place the lighting is applied, so a blended sky and a plain
     // one can't diverge. The sun is rolled with the moon so the terminator
     // turns with the surface.
-    setSun(moon.material, sun.normalize().applyQuaternion(roll));
+    setSun(moon.material, sun.normalize().applyQuaternion(roll), viewer.copy(camera.position).normalize());
     moon.quaternion.setFromEuler(setMoonRotation(moonEuler, libLon, libLat)).premultiply(roll);
   }
 
@@ -301,8 +302,8 @@ export function createMoonDetailView({
       // Handing the GPU a bigger map takes it a moment, so one that arrives
       // while something is moving waits for it to stop.
       if (!animating && updateDetailMaps(moon.material, getDetailMaps())) dirty = true;
-      pose(current, flight.advance());
       controls!.update();
+      pose(current, flight.advance());
 
       // Covers rotation and zoom in one check — any real difference from
       // the default camera position (direction or distance) means there's
