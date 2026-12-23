@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import type { ViewDirection } from "./astronomy.js";
+// .ts because scripts/print-moon has Node run this file as it is.
+import { SHADOW_MAP } from "./shadow-map.ts";
 import type { DetailMaps } from "./textures.js";
 
 // Earthshine — sunlight bounced off the Earth onto the Moon's night side,
@@ -89,7 +91,25 @@ const FRAGMENT_SHADER = /* glsl */ `
   varying vec2 vUv;
   #ifdef RELIEF
     uniform sampler2D uRelief;
+    uniform sampler2D uShadows;
     varying vec3 vWorldEast;
+
+    // How much of the Sun shows from this ground, 0 to 1. See SHADOW_MAP.
+    float sunVisibility(vec3 ground, vec3 east) {
+      float column = (vUv.x - 0.5) * ${glsl(360 / (2 * SHADOW_MAP.edgeLongitude))} + 0.5;
+      float across = clamp(column, 0.001, 0.999) * 0.5;
+      float morning = texture2D(uShadows, vec2(across, vUv.y)).r;
+      float evening = texture2D(uShadows, vec2(across + 0.5, vUv.y)).r;
+      float stored = mix(evening, morning, smoothstep(-0.1, 0.1, dot(east, uSunDir)));
+      float lowest = mix(${glsl(SHADOW_MAP.minAltitude)}, ${glsl(SHADOW_MAP.maxAltitude)}, stored);
+      // The far side, for whoever turns the Moon round, has none.
+      lowest *= step(abs(column - 0.5), 0.5);
+      float altitude = degrees(asin(clamp(dot(ground, uSunDir), -1.0, 1.0)));
+      // The Sun is half a degree across, but near the edge of the disc a
+      // single pixel spans more than that.
+      float blur = max(0.27, fwidth(altitude));
+      return smoothstep(-blur, blur, altitude - lowest);
+    }
   #endif
   // three.js only defines this inside its own <common> chunk, which a
   // ShaderMaterial doesn't pull in.
@@ -106,18 +126,16 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 texColor = tone(texture2D(map, vUv).rgb);
     float daylight = 1.0;
     #ifdef RELIEF
-      // Nothing here casts a shadow, so without this the slopes facing the Sun
-      // would stay lit well into the night.
-      daylight = smoothstep(-0.01, 0.02, dot(normal, uSunDir));
       vec3 east = normalize(vWorldEast);
+      daylight = sunVisibility(normal, east);
       vec3 slope = texture2D(uRelief, vUv).xyz * 2.0 - 1.0;
       normal = normalize(slope.x * east + slope.y * cross(normal, east) + slope.z * normal);
     #endif
-    float ndotl = max(dot(normal, uSunDir), 0.0) * daylight;
+    float ndotl = max(dot(normal, uSunDir), 0.0);
     float ndotv = max(dot(normal, normalize(vToViewer)), 0.0);
     // Lommel-Seeliger, scaled to match Lambert where both face the ground.
     float scattered = 2.0 * ndotl / max(ndotl + ndotv, 0.001);
-    float sunlight = uSunIntensity * mix(ndotl, scattered, uLunarScatter);
+    float sunlight = uSunIntensity * daylight * mix(ndotl, scattered, uLunarScatter);
     // Earth is at +z, where the viewer starts out, and stays there when the
     // detail view's camera orbits — earthshine is simply strongest face-on and
     // falls away towards the limb.
@@ -133,12 +151,13 @@ const FRAGMENT_SHADER = /* glsl */ `
 // A self-lit material: no scene lights involved, just a per-material sun
 // direction — which lets hundreds of cells each show a different, correct
 // terminator without touching three.js's scene-light machinery.
-function createMoonMaterial(maps: { color: THREE.Texture; relief?: THREE.Texture }): THREE.ShaderMaterial {
+function createMoonMaterial(maps: Partial<DetailMaps> & Pick<DetailMaps, "color">): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     defines: maps.relief ? { RELIEF: "" } : {},
     uniforms: {
       map: { value: maps.color },
       uRelief: { value: maps.relief ?? null },
+      uShadows: { value: maps.shadows ?? null },
       uSunDir: { value: new THREE.Vector3() },
       uSunIntensity: { value: SUN_INTENSITY },
       uLunarScatter: { value: 0 },
@@ -169,9 +188,13 @@ export function createMoonDetailMaterial(maps: DetailMaps): THREE.ShaderMaterial
 
 // One map per call, for each to reach the GPU in a frame of its own. Returns
 // whether there was one to change.
-export function updateDetailMaps({ uniforms }: THREE.ShaderMaterial, { color, relief }: DetailMaps): boolean {
-  if (uniforms.map!.value !== color) uniforms.map!.value = color;
-  else if (uniforms.uRelief!.value !== relief) uniforms.uRelief!.value = relief;
-  else return false;
-  return true;
+export function updateDetailMaps({ uniforms }: THREE.ShaderMaterial, maps: DetailMaps): boolean {
+  const newer = [
+    [uniforms.map!, maps.color],
+    [uniforms.uRelief!, maps.relief],
+    [uniforms.uShadows!, maps.shadows],
+  ] as const;
+  const next = newer.find(([uniform, texture]) => uniform.value !== texture);
+  if (next) next[0].value = next[1];
+  return next !== undefined;
 }

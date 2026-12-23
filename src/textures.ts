@@ -1,10 +1,12 @@
 import * as THREE from "three";
+import { SHADOW_MAP } from "./shadow-map.js";
 
 const COLOR_URL = "/lroc_color_2k.webp";
 const LIGHT_RELIEF_URL = "/relief_1k.webp";
-// Four times the size of everything above: scripts/moon-maps.ts makes them.
+// scripts/moon-maps makes these, and the light relief.
 const FINE_COLOR_URL = "/lroc_color_4k.webp";
 const FINE_RELIEF_URL = "/relief_4k.webp";
+const SHADOWS_URL = "/shadows_2k.webp";
 // Towards the limb the surface is seen at a slant, which blurs it otherwise.
 const DETAIL_ANISOTROPY = 8;
 
@@ -12,6 +14,8 @@ export interface DetailMaps {
   color: THREE.Texture;
   // A normal map: red leans east, green leans north.
   relief: THREE.Texture;
+  // See SHADOW_MAP.
+  shadows: THREE.Texture;
 }
 
 let colorMap: THREE.Texture | null = null;
@@ -59,17 +63,21 @@ export function onTextureLoad(callback: () => void): void {
 
 // What the detail view draws with until something better arrives.
 let fineColorMap: THREE.Texture | null = null;
-let reliefMap: THREE.Texture = createFlatRelief();
+let reliefMap: THREE.Texture = createPixel(128, 128, 255);
+// Level ground, everywhere.
+let shadowMap: THREE.Texture = createPixel(
+  Math.round((-SHADOW_MAP.minAltitude / (SHADOW_MAP.maxAltitude - SHADOW_MAP.minAltitude)) * 255)
+);
 
-function createFlatRelief(): THREE.Texture {
-  const texture = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
+function createPixel(red: number, green = 0, blue = 0): THREE.Texture {
+  const texture = new THREE.DataTexture(new Uint8Array([red, green, blue, 255]), 1, 1);
   texture.needsUpdate = true;
   return texture;
 }
 
 // The best maps that have arrived so far.
 export function getDetailMaps(): DetailMaps {
-  return { color: fineColorMap ?? getColorMap(), relief: reliefMap };
+  return { color: fineColorMap ?? getColorMap(), relief: reliefMap, shadows: shadowMap };
 }
 
 async function loadDetailMap(url: string, use: (texture: THREE.Texture) => void): Promise<void> {
@@ -112,5 +120,9 @@ export async function loadFineMaps(): Promise<void> {
       fineColorMap = texture;
     }),
     loadDetailMap(FINE_RELIEF_URL, (texture) => (reliefMap = texture)),
+    loadDetailMap(SHADOWS_URL, (texture) => {
+      texture.format = THREE.RedFormat;
+      shadowMap = texture;
+    }),
   ]);
 }

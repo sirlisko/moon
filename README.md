@@ -30,7 +30,7 @@ pnpm test       # Playwright end-to-end tests
 pnpm test:unit  # Vitest unit tests
 ```
 
-`node scripts/moon-maps.ts` rebuilds the 4k color map and the relief from NASA's files. It needs [ImageMagick](https://imagemagick.org).
+`node scripts/moon-maps/index.ts` rebuilds the 4k color map, the relief and the shadows from NASA's files. It needs [ImageMagick](https://imagemagick.org).
 
 ## Credits
 

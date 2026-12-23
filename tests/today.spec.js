@@ -58,7 +58,7 @@ test("the Moon is drawn again after the browser takes the GPU away and gives it 
 // Every Moon map asked for or received from here on, in order.
 function watchMaps(page) {
   const events = [];
-  const nameOf = (request) => request.url().match(/(lroc_color|relief)_\dk/)?.[0];
+  const nameOf = (request) => request.url().match(/(lroc_color|relief|shadows)_\dk/)?.[0];
   page.on("request", (request) => nameOf(request) && events.push(`${nameOf(request)} asked`));
   page.on("requestfinished", (request) => nameOf(request) && events.push(`${nameOf(request)} arrived`));
   return events;
@@ -69,9 +69,9 @@ const LIGHT_MAPS = ["lroc_color_2k asked", "lroc_color_2k arrived", "relief_1k a
 test("the Moon's image is fetched once, its relief only after it, and the fine maps last", async ({ page }) => {
   const events = watchMaps(page);
   await page.goto("/");
-  await expect.poll(() => events.length).toBe(8);
-  expect(events.slice(0, 6)).toEqual([...LIGHT_MAPS, "lroc_color_4k asked", "relief_4k asked"]);
-  expect(events.slice(6).sort()).toEqual(["lroc_color_4k arrived", "relief_4k arrived"]);
+  await expect.poll(() => events.length).toBe(10);
+  expect(events.slice(0, 7)).toEqual([...LIGHT_MAPS, "lroc_color_4k asked", "relief_4k asked", "shadows_2k asked"]);
+  expect(events.slice(7).sort()).toEqual(["lroc_color_4k arrived", "relief_4k arrived", "shadows_2k arrived"]);
 });
 
 test("a calendar leaves the fine maps for when a day is opened", async ({ page }) => {
