@@ -5,18 +5,48 @@ import type { SpriteScale } from "./grid-labels.js";
 
 export const SPACING = 2.4;
 export const CELL_RADIUS = 0.85;
-const LEFT_GUTTER = 3.2; // world units reserved for the row-label axis (month names or day numbers)
 const TOP_GUTTER = 1.4; // world units reserved for the column-header axis (day numbers or month names)
+
+// How a day-of-month strip is dressed, in world units and multiples of the
+// labels' own size.
+interface StripStyle {
+  cellScale: number;
+  labelScale: number;
+  // Room for the row labels (month names or day numbers), and their center.
+  leftGutter: number;
+  rowLabelX: number;
+  headerY: number;
+}
+const MONTH_STRIP: StripStyle = {
+  // Its extent is pinned by the 31 columns, so the cells pack closer instead.
+  cellScale: 1.3,
+  labelScale: 1.3,
+  leftGutter: 3.2,
+  rowLabelX: 1.344,
+  headerY: SPACING * 0.15,
+};
+// Thirty-one columns across leave few pixels per unit on a laptop: at their
+// own size the labels came out as ~8px type, next to plenty of empty screen.
+const YEAR_STRIPS: StripStyle = {
+  cellScale: 1.2,
+  labelScale: 1.6,
+  leftGutter: 5.4,
+  rowLabelX: 2.4,
+  headerY: SPACING * 0.15,
+};
 // Transposed (portrait) grids run at the minimum cell size on a phone, where
 // full month names in a 2.4-unit column shrank to ~7px type. Abbreviated
 // names and a gutter sized for two-digit day numbers leave room to scale the
 // labels up to something readable.
-const TRANSPOSED_LEFT_GUTTER = 1.8;
-const TRANSPOSED_LABEL_SCALE = 1.4;
-// Month headers sit just above the first row rather than at the top of the
-// gutter, so they read as labels for their column instead of floating free.
-const TRANSPOSED_HEADER_Y = -TOP_GUTTER * 0.55;
-const LINE_HEADER_Y = SPACING * 0.15;
+const TRANSPOSED_STRIPS: StripStyle = {
+  cellScale: 1,
+  labelScale: 1.4,
+  leftGutter: 1.8,
+  rowLabelX: 0.9,
+  // Month headers sit just above the first row rather than at the top of the
+  // gutter, so they read as labels for their column instead of floating free.
+  headerY: -TOP_GUTTER * 0.55,
+};
 // Calendar mode has no row labels (weeks aren't named) — just a small
 // symmetric margin either side of the 7-day-wide grid.
 const CAL_LEFT_GUTTER = 0.4;
@@ -80,7 +110,7 @@ export function layOutGrid(
   transposed: boolean,
   activeCell: CellRef | null
 ): GridLayout {
-  const layout = shape.isCalendar ? calendarLayout(shape) : lineLayout(shape, transposed);
+  const layout = shape.isCalendar ? calendarLayout(shape) : stripLayout(shape, transposed);
   const { cellScale } = layout;
 
   for (const { mesh, day, row } of contents.cells) {
@@ -95,7 +125,7 @@ export function layOutGrid(
     sprite.scale.setScalar(CELL_RADIUS * 2 * RING_SCALE * cellScale);
   }
   if (shape.isCalendar) placeCalendarLabels(contents, layout);
-  else placeLineLabels(contents, layout, transposed);
+  else placeStripLabels(contents, layout, shape.rows, transposed);
   return layout;
 }
 
@@ -118,13 +148,10 @@ function calendarLayout({ leadDays, weeks }: GridShape): GridLayout {
 
 // Days run along the long axis — X normally, Y once transposed — and months
 // along the other.
-function lineLayout({ rows }: GridShape, transposed: boolean): GridLayout {
-  // The single-row strip's extent is pinned by its 31 columns, so its cells
-  // pack closer instead.
-  const cellScale = rows === 1 && !transposed ? 1.3 : 1;
-  const leftGutter = transposed ? TRANSPOSED_LEFT_GUTTER : LEFT_GUTTER;
+function stripLayout({ rows }: GridShape, transposed: boolean): GridLayout {
+  const { cellScale, labelScale, leftGutter, headerY } = stripStyle(rows, transposed);
   // Half a label's height clears the tops of the header labels.
-  const contentTop = (transposed ? TRANSPOSED_HEADER_Y : LINE_HEADER_Y) + 0.35 * cellScale * lineLabelScale(transposed);
+  const contentTop = headerY + 0.35 * labelScale;
   return {
     cellScale,
     contentWidth: leftGutter + (transposed ? rows : DAYS) * SPACING,
@@ -141,8 +168,9 @@ function lineLayout({ rows }: GridShape, transposed: boolean): GridLayout {
   };
 }
 
-function lineLabelScale(transposed: boolean): number {
-  return transposed ? TRANSPOSED_LABEL_SCALE : 1;
+function stripStyle(rows: number, transposed: boolean): StripStyle {
+  if (transposed) return TRANSPOSED_STRIPS;
+  return rows === 1 ? MONTH_STRIP : YEAR_STRIPS;
 }
 
 function placeLabel(sprite: THREE.Sprite, x: number, y: number, z: number, scale: number) {
@@ -173,8 +201,13 @@ function placeCalendarLabels({ weekdayLabels, dayLabels }: GridContents, { cellS
   }
 }
 
-function placeLineLabels({ monthLabels, dayLabels }: GridContents, layout: GridLayout, transposed: boolean) {
-  const scale = layout.cellScale * lineLabelScale(transposed);
+function placeStripLabels(
+  { monthLabels, dayLabels }: GridContents,
+  layout: GridLayout,
+  rows: number,
+  transposed: boolean
+) {
+  const { labelScale, rowLabelX, headerY } = stripStyle(rows, transposed);
   // Month labels sit in the secondary-axis gutter: a left-hand row label
   // normally, a top column header once transposed.
   for (const { sprite, row, long, short } of monthLabels) {
@@ -182,14 +215,14 @@ function placeLineLabels({ monthLabels, dayLabels }: GridContents, layout: GridL
     sprite.material.map = text.texture;
     sprite.userData.baseScale = text.baseScale;
     const cell = layout.positionOf({ day: 1, row });
-    if (transposed) placeLabel(sprite, cell.x, TRANSPOSED_HEADER_Y, 0, scale);
-    else placeLabel(sprite, LEFT_GUTTER * 0.42, cell.y, 0, scale);
+    if (transposed) placeLabel(sprite, cell.x, headerY, 0, labelScale);
+    else placeLabel(sprite, rowLabelX, cell.y, 0, labelScale);
   }
   // Day labels sit in the primary-axis header: a top header normally,
   // a left-hand row label once transposed.
   for (const { sprite, day } of dayLabels) {
     const cell = layout.positionOf({ day, row: 0 });
-    if (transposed) placeLabel(sprite, TRANSPOSED_LEFT_GUTTER * 0.5, cell.y, 0, scale);
-    else placeLabel(sprite, cell.x, LINE_HEADER_Y, 0, scale);
+    if (transposed) placeLabel(sprite, rowLabelX, cell.y, 0, labelScale);
+    else placeLabel(sprite, cell.x, headerY, 0, labelScale);
   }
 }
