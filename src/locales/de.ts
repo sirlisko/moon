@@ -19,6 +19,7 @@ export const de: Locale = {
   timeZoneNote: "Alle Zeiten in MEZ/MESZ.",
   localTimeNote: (city) => `Zeiten in deiner Zeitzone (${city}).`,
   quarterNames: ["Neumond", "Erstes Viertel", "Vollmond", "Letztes Viertel"],
+  firstWeekday: 1,
   phaseTime: (date, time) => `${date} um ${time} Uhr`,
   monthYear: (m, y) => `${m} ${y}`,
   datesLabel: "Mondphasen: Datum & Uhrzeit",

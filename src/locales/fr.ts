@@ -23,6 +23,7 @@ export const fr: Locale = {
   timeZoneNote: "Heure de Paris.",
   localTimeNote: (city) => `Heures dans votre fuseau horaire (${city}).`,
   quarterNames: ["Nouvelle lune", "Premier quartier", "Pleine lune", "Dernier quartier"],
+  firstWeekday: 1,
   firstDay: "1er",
   phaseTime: (date, time) => `${date} à ${time}`,
   monthYear: (m, y) => `${m} ${y}`,

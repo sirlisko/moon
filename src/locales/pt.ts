@@ -20,6 +20,7 @@ export const pt: Locale = {
   timeZoneNote: "Horário de Brasília (BRT).",
   localTimeNote: (city) => `Horários no seu fuso horário (${city}).`,
   quarterNames: ["Lua nova", "Quarto crescente", "Lua cheia", "Quarto minguante"],
+  firstWeekday: 0,
   firstDay: "1º",
   phaseTime: (date, time) => `${date} às ${time}`,
   monthYear: (m, y) => `${m} de ${y}`,

@@ -28,6 +28,9 @@ export interface Locale {
   // For the panel once it shows the visitor's own zone, named by its city.
   localTimeNote(city: string): string;
   quarterNames: readonly [string, string, string, string];
+  // Where the week starts, like Date.getDay(), for browsers that can't say it
+  // for the visitor's own region (see week.ts).
+  firstWeekday: number;
   // How "1" reads as the first of a month, where Intl doesn't write it the
   // way the language does ("1°", "1er", "1º").
   firstDay?: string;

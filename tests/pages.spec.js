@@ -76,3 +76,13 @@ test("the app's controls and readouts follow the page's language", async ({ page
   await expect(page.locator(".moon-label")).toContainText("illuminata al");
   await expect(page.locator("#grid-label")).toContainText("gen 2027");
 });
+
+test("the week starts on Monday where the visitor's calendars do", async ({ page }) => {
+  await page.goto("/calendario-lunare/2027/gennaio/");
+  await page.locator("#bg").focus();
+  await page.keyboard.press("Enter");
+  await page.click("#grid-label");
+  await expect(page.locator(".date-picker-weekdays span").first()).toHaveText("Lun");
+  // 1 January 2027 is a Friday, so four days of December come first.
+  await expect(page.locator(".date-picker-days button").nth(4)).toHaveText("1");
+});

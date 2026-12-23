@@ -8,6 +8,7 @@ import { setLabelHighlighted } from "./grid-labels.js";
 import { CELL_ACTIVE_SCALE, gridShape, layOutGrid, type GridLayout } from "./grid-layout.js";
 import { browserLang } from "./locales/browser-lang.js";
 import type { Locale } from "./locales/index.js";
+import { firstWeekday } from "./locales/week.js";
 import type { GridPan, MoonOrigin, ViewInstance } from "./types.js";
 
 export interface MoonGridViewOptions {
@@ -63,7 +64,7 @@ export function createMoonGridView({
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   camera.position.z = 10;
 
-  const shape = gridShape(year, months, calendarMode);
+  const shape = gridShape(year, months, calendarMode, firstWeekday(locale));
   const contents = buildGridContents(scene, { locale, year, months, shape, showRings, print });
   const cellMeshes = contents.cells.map((c) => c.mesh);
   const cellMeshByKey = new Map(contents.cells.map((c) => [cellKey(c), c.mesh]));

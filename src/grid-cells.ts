@@ -4,6 +4,7 @@ import { createTextSprite, createTextTexture, getRingMaterial, markToday, type T
 import { CELL_RADIUS, type GridShape } from "./grid-layout.js";
 import { monthName, shortMonthName, weekdayNames, type Locale } from "./locales/index.js";
 import { capitalize } from "./locales/text.js";
+import { firstWeekday } from "./locales/week.js";
 import { setMoonRotation } from "./moon-orientation.js";
 import { createMoonCellMaterial } from "./moon-shader.js";
 import { getColorMap } from "./textures.js";
@@ -157,7 +158,7 @@ function addDayLabels(
   // a single month labels just the days it has.
   const days = months.length === 1 ? daysInMonth(year, months[0]!) : 31;
   if (shape.isCalendar) {
-    weekdayNames(locale).forEach((name, col) => {
+    weekdayNames(locale, firstWeekday(locale)).forEach((name, col) => {
       contents.weekdayLabels.push({ sprite: addLabel(scene, contents, name, 40), col });
     });
   }

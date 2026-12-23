@@ -19,6 +19,7 @@ export const en: Locale = {
   timeZoneNote: "Times in UTC.",
   localTimeNote: (city) => `Times in your time zone (${city}).`,
   quarterNames: ["New Moon", "First Quarter", "Full Moon", "Last Quarter"],
+  firstWeekday: 0,
   phaseTime: (date, time) => `${date}, ${time}`,
   monthYear: (m, y) => `${m} ${y}`,
   datesLabel: "Phase dates & times",

@@ -65,9 +65,9 @@ export interface GridLayout {
   positionOf(cell: CellRef): Point;
 }
 
-export function gridShape(year: number, months: number[], calendarMode: boolean): GridShape {
+export function gridShape(year: number, months: number[], calendarMode: boolean, firstWeekday: number): GridShape {
   const isCalendar = calendarMode && months.length === 1;
-  const leadDays = isCalendar ? localNoon(year, months[0]!, 1).getDay() : 0;
+  const leadDays = isCalendar ? (localNoon(year, months[0]!, 1).getDay() - firstWeekday + 7) % 7 : 0;
   const weeks = isCalendar ? Math.ceil((leadDays + daysInMonth(year, months[0]!)) / 7) : 0;
   return { isCalendar, leadDays, weeks, rows: months.length };
 }
