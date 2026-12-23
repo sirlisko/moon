@@ -51,6 +51,10 @@ export function earthshineColor(): THREE.Color {
   return new THREE.Color(EARTHSHINE_COLOR);
 }
 
+// Tones NASA's color map like photographs of the Moon and NASA's own renders:
+// calmer colors, darker seas against the highlands, and a little warmth.
+export const TONE = { saturation: 0.45, contrast: 1.25, tint: [1.03, 1, 0.97] };
+
 const VERTEX_SHADER = /* glsl */ `
   varying vec3 vWorldNormal;
   varying vec3 vToViewer;
@@ -70,6 +74,9 @@ const VERTEX_SHADER = /* glsl */ `
   }
 `;
 
+// GLSL wants a decimal point even in whole numbers.
+const glsl = (value: number) => value.toFixed(4);
+
 const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   uniform vec3 uSunDir;
@@ -87,11 +94,10 @@ const FRAGMENT_SHADER = /* glsl */ `
   // three.js only defines this inside its own <common> chunk, which a
   // ShaderMaterial doesn't pull in.
   const float RECIPROCAL_PI_ = 0.3183098862;
-  // Tones NASA's color map like photographs of the Moon and NASA's own renders:
-  // calmer colors, darker seas against the highlands, and a little warmth.
   vec3 tone(vec3 albedo) {
     float grey = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
-    return pow(mix(vec3(grey), albedo, 0.45), vec3(1.25)) * vec3(1.03, 1.0, 0.97);
+    vec3 calmed = mix(vec3(grey), albedo, ${glsl(TONE.saturation)});
+    return pow(calmed, vec3(${glsl(TONE.contrast)})) * vec3(${TONE.tint.map(glsl).join(", ")});
   }
   void main() {
     vec3 normal = normalize(vWorldNormal);

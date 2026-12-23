@@ -1,7 +1,8 @@
 import type { MoonVisual } from "../../src/astronomy.ts";
-import { earthshineColor, earthshineFromSun, SUN_INTENSITY } from "../../src/moon-shader.ts";
-import type { RasterMap } from "./maps.ts";
-import { createSurface, toMapPoint } from "./surface.ts";
+import { earthshineColor, earthshineFromSun, lunarScatter, SUN_INTENSITY, TONE } from "../../src/moon-shader.ts";
+import type { RasterMap } from "../nasa-maps.ts";
+import { toMapPoint } from "../terrain.ts";
+import { createSurface, type SurfaceLight } from "./surface.ts";
 
 export interface Page {
   width: number;
@@ -15,6 +16,7 @@ export interface RenderJob {
   // See zenithAngle in astronomy.ts.
   zenithAngle: number;
   // How bright white ground under an overhead Sun prints, 1 being bare paper.
+  // Little of the Moon is that white, so it can go over.
   exposure: number;
   color: RasterMap;
   elevation: RasterMap;
@@ -46,7 +48,24 @@ export function createRowRenderer(job: RenderJob): (row: number, out: Uint8Array
   // Enough to not skip texels when the print is smaller than the map allows.
   const perAxis = Math.max(MIN_SAMPLES_PER_AXIS, Math.ceil(mapWidth / Math.PI / (2 * page.moonRadius)));
   const scale = exposure / SUN_INTENSITY / (perAxis * perAxis);
+  const scatter = lunarScatter(sun);
   const sum = [0, 0, 0];
+  const albedo = [0, 0, 0];
+
+  // As the fragment shader in moon-shader.ts does.
+  function sunlightOn({ sun: incidence, viewer, visibility }: SurfaceLight): number {
+    if (incidence === 0) return 0;
+    const scattered = (2 * incidence) / Math.max(incidence + viewer, 0.001);
+    return SUN_INTENSITY * visibility * (incidence * (1 - scatter) + scattered * scatter);
+  }
+
+  function tone(color: number[]) {
+    const grey = color[0]! * 0.2126 + color[1]! * 0.7152 + color[2]! * 0.0722;
+    TONE.tint.forEach((tint, channel) => {
+      const calmed = grey + (color[channel]! - grey) * TONE.saturation;
+      color[channel] = calmed ** TONE.contrast * tint;
+    });
+  }
 
   function addSample(x: number, y: number) {
     const distance2 = x * x + y * y;
@@ -65,10 +84,14 @@ export function createRowRenderer(job: RenderJob): (row: number, out: Uint8Array
     const right = (left + 1) % mapWidth;
     for (let channel = 0; channel < 3; channel++) {
       const at = (r: number, c: number) => linear[texels[(r * mapWidth + c) * 3 + channel]!]!;
-      const albedo =
+      albedo[channel] =
         (at(r0, left) * (1 - fc) + at(r0, right) * fc) * (1 - fr) +
         (at(r0 + 1, left) * (1 - fc) + at(r0 + 1, right) * fc) * fr;
-      sum[channel]! += albedo * (SUN_INTENSITY * light.sun + earthshine[channel]! * light.facing);
+    }
+    tone(albedo);
+    const sunlight = sunlightOn(light);
+    for (let channel = 0; channel < 3; channel++) {
+      sum[channel]! += albedo[channel]! * (sunlight + earthshine[channel]! * light.viewer);
     }
   }
 

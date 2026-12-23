@@ -40,7 +40,14 @@ export const ELEVATION_SOURCE: MapSource = {
   channels: "r",
 };
 
-async function download(file: string): Promise<string> {
+export const SMALL_ELEVATION_SOURCE: MapSource = {
+  file: "ldem_16_uint.tif",
+  width: 5760,
+  height: 2880,
+  channels: "r",
+};
+
+export async function download(file: string): Promise<string> {
   const path = join(MAPS_DIR, file);
   if (existsSync(path)) return path;
   console.log(`Downloading ${file}…`);

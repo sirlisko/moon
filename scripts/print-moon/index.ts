@@ -6,13 +6,11 @@
 
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
-import { Worker } from "node:worker_threads";
 import { computeMoonState, type ObserverCoords } from "../../src/astronomy.ts";
-import { COLOR_SOURCE, ELEVATION_SOURCE, loadMap } from "./maps.ts";
+import { COLOR_SOURCE, ELEVATION_SOURCE, loadMap } from "../nasa-maps.ts";
+import { runRowWorkers } from "../row-workers.ts";
 import type { Page, RenderJob } from "./render.ts";
-import type { WorkerInput } from "./worker.ts";
 
 const MM_PER_INCH = 25.4;
 
@@ -31,13 +29,13 @@ function readOptions() {
       size: { type: "string", default: "500x700" },
       moon: { type: "string", default: "400" },
       dpi: { type: "string", default: "300" },
-      exposure: { type: "string", default: "0.92" },
+      exposure: { type: "string", default: "1.34" },
     },
   });
   if (!values.date || !values.out) {
     throw new Error(
       "Usage: pnpm print:moon --date YYYY-MM-DDTHH:MM --out FILE.png\n" +
-        "  [--from LAT,LON] [--size 500x700 (mm)] [--moon 400 (mm)] [--dpi 300] [--exposure 0.92]"
+        "  [--from LAT,LON] [--size 500x700 (mm)] [--moon 400 (mm)] [--dpi 300] [--exposure 1.34]"
     );
   }
   const date = new Date(values.date);
@@ -56,17 +54,6 @@ function readOptions() {
   return { date, coords, page, dpi, exposure, out: values.out };
 }
 
-async function render(job: RenderJob): Promise<Uint8Array> {
-  const pixels = new SharedArrayBuffer(job.page.width * job.page.height * 3);
-  const workerData: WorkerInput = { job, pixels, nextRow: new SharedArrayBuffer(4) };
-  const workers = Array.from(
-    { length: Math.max(1, availableParallelism() - 2) },
-    () => new Worker(new URL("./worker.ts", import.meta.url), { workerData })
-  );
-  await Promise.all(workers.map((worker) => once(worker, "exit")));
-  return new Uint8Array(pixels);
-}
-
 async function writeImage(pixels: Uint8Array, page: Page, dpi: number, path: string): Promise<void> {
   const raw = ["-size", `${page.width}x${page.height}`, "-depth", "8", "rgb:-"];
   const magick = spawn("magick", [...raw, "-units", "PixelsPerInch", "-density", String(dpi), path], {
@@ -80,5 +67,7 @@ async function writeImage(pixels: Uint8Array, page: Page, dpi: number, path: str
 const { date, coords, page, dpi, exposure, out } = readOptions();
 const { zenithAngle, ...visual } = computeMoonState(date, coords);
 const [color, elevation] = await Promise.all([loadMap(COLOR_SOURCE), loadMap(ELEVATION_SOURCE)]);
-await writeImage(await render({ page, visual, zenithAngle, exposure, color, elevation }), page, dpi, out);
+const job: RenderJob = { page, visual, zenithAngle, exposure, color, elevation };
+const pixels = await runRowWorkers(new URL("./worker.ts", import.meta.url), job, page.height, page.width * 3);
+await writeImage(pixels, page, dpi, out);
 console.log(`${out}: ${page.width}×${page.height} px, ${visual.illuminatedPercent}% lit`);
